@@ -31,11 +31,11 @@ fi
 
 echo "Checking the app source for runtime network calls..."
 hits="$(grep -RInE 'fetch\(|XMLHttpRequest|new WebSocket' src --include='*.ts' --include='*.tsx' || true)"
-extra="$(printf '%s\n' "$hits" | grep -vE '^src/auth/unlock.ts:|^src/auth/networkBoundary.test.ts:' || true)"
+extra="$(printf '%s\n' "$hits" | grep -vE '^src/auth/unlock.ts:|^src/portrait/fetch.ts:|^src/auth/networkBoundary.test.ts:' || true)"
 if [[ -n "${extra//[[:space:]]/}" ]]; then
   printf '%s\n' "$extra"
   echo "Refusing to build: a runtime network call is in src." >&2
-  echo "The hosted password check in src/auth/unlock.ts is the only allowed call. The Android app does not use it." >&2
+  echo "Allowed calls are the hosted password check and the optional portrait wiki lookup." >&2
   exit 1
 fi
 

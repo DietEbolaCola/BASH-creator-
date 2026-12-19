@@ -54,6 +54,16 @@ export type Artifact = {
   notes: string;
 };
 
+/** Live barrier Hits. Missing on older saves. */
+export type BarrierState = {
+  enabled: boolean;
+  current: number;
+  max: number;
+  label?: string;
+  /** When true, incoming damage drains Barrier before Health. Default true. */
+  absorbFirst?: boolean;
+};
+
 export type Character = {
   id: string;
   formatVersion: 1;
@@ -62,8 +72,12 @@ export type Character = {
   identity: string;
   mentalMalfunction: string;
   notes: string;
-  /** Portrait URL from an import. Stored only. The app never requests it. */
+  /** Portrait URL from an import. Kept in sync with portraitUrl when a portrait is set. */
   imageUrl: string;
+  /** Display portrait: a remote image URL or a compressed data URL. */
+  portraitUrl?: string;
+  /** Wiki page URL the player pasted, if the portrait came from a wiki. */
+  portraitSourceUrl?: string;
   powerLevelName: string;
   campaignPoints: number;
   stats: Record<StatName, number>;
@@ -76,6 +90,13 @@ export type Character = {
   skills: { mental: SkillPick[]; physical: SkillPick[] };
   /** Missing on older saves. Treat as []. */
   artifacts?: Artifact[];
+  /** Live Hits. Missing values default to maxHits. */
+  currentHits?: number;
+  /** Maximum Hits. Missing values default to the derived Hits (usually 100). */
+  maxHits?: number;
+  barrier?: BarrierState;
+  /** Remaining Hero Dice this session. Missing values use the starting count from leftover points. */
+  heroDice?: number;
   createdAt: string;
   updatedAt: string;
 };
@@ -149,6 +170,7 @@ export function createCharacter(rules: Ruleset): Character {
     mentalMalfunction: "",
     notes: "",
     imageUrl: "",
+    portraitUrl: "",
     powerLevelName: level?.name ?? "Street Level",
     campaignPoints: level?.characterPoints ?? 25,
     stats: { Brawn: 0, Agility: 0, Mind: 0 },

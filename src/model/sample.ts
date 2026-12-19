@@ -28,6 +28,7 @@ export function sampleToCharacter(sample: SampleCharacter): Character {
     mentalMalfunction: "",
     notes: "",
     imageUrl: "",
+    portraitUrl: "",
     powerLevelName: sample.power_level,
     campaignPoints: sample.campaign_points,
     stats: { ...sample.stats },

@@ -6,10 +6,12 @@ import {
   rollArtifactDice,
   rollExploding1d6,
   rollExploding2d6,
+  rollHeroDice,
   scoreRoll,
   sequenceRng,
   type RollSettings,
 } from "./roll";
+import { spendHeroDice } from "../model/play";
 
 function settings(partial: Partial<RollSettings> = {}): RollSettings {
   return {
@@ -134,6 +136,36 @@ describe("artifact dice and modifiers", () => {
     const rescored = scoreRoll(settings({ multiplier: 2, diceMod: 1, resultMod: 5 }), rolled.groups);
     expect(rescored.groups[0]?.dice.map((die) => die.value)).toEqual([1, 2]);
     expect(rescored.total).toBe(13);
+  });
+
+  it("adds Hero Dice to the base pool before multiplying", () => {
+    const roll = rollAbility(settings({ multiplier: 3, heroDiceCount: 2 }), sequenceRng([3, 5, 4, 2]));
+    expect(roll.groups.map((group) => group.kind)).toEqual(["base", "hero"]);
+    expect(roll.groups[1]?.dice.map((die) => die.value)).toEqual([4, 2]);
+    expect(roll.groups[1]?.total).toBe(6);
+    expect(roll.total).toBe(42);
+    expect(roll.equation).toBe("(Base 8 [3,5] + Hero Dice 6 [4,2] + Mod 0) × 3 + 0 = 42");
+  });
+
+  it("can explode Hero Dice on 6 when that option is on", () => {
+    const dice = rollHeroDice(sequenceRng([6, 3, 2]), 2, true);
+    expect(dice.map((die) => [die.value, die.exploded])).toEqual([
+      [6, false],
+      [3, true],
+      [2, false],
+    ]);
+    const roll = rollAbility(
+      settings({ multiplier: 2, heroDiceCount: 1, heroDiceExplode: true }),
+      sequenceRng([1, 2, 6, 4]),
+    );
+    expect(roll.groups[1]?.total).toBe(10);
+    expect(roll.total).toBe(26);
+  });
+
+  it("spends Hero Dice from the pool and reports a shortfall", () => {
+    expect(spendHeroDice(3, 2)).toEqual({ remaining: 1, spent: 2, short: false });
+    expect(spendHeroDice(1, 2)).toEqual({ remaining: 0, spent: 1, short: true });
+    expect(spendHeroDice(0, 1)).toEqual({ remaining: 0, spent: 0, short: true });
   });
 
   it("defaults equipped artifacts to active", () => {

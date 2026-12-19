@@ -8,12 +8,14 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 
 - Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, artifacts, and review.
 - Tap a stat, power, skill, or combat number on the sheet to roll it with BASH! UE exploding dice. Artifacts are campaign gear at 0 Character Points and can add dice or modifiers to that roll.
+- Track live Hits and optional Barrier Hits on the sheet. Spend Hero Dice from the sheet or from the Roll Calculator.
+- Add a portrait from a Miraheze or Fandom wiki page, a direct image URL, or a local file stored on the device.
 - Watch the point total. Leftover points are Hero Points. Spending past the campaign budget is Setbacks, not a blocked save.
 - Keep several characters on the phone. Duplicate, rename, delete.
-- Export JSON, plain text, or a PDF. Import a BASH Creator file, or paste the raw JSON from bashcreator.net (or choose a `.json` / `.txt` file). A portrait URL in that export is kept as text and is not downloaded.
+- Export JSON, plain text, or a PDF. Import a BASH Creator file, or paste the raw JSON from bashcreator.net (or choose a `.json` / `.txt` file).
 - Switch dark and light. Dark is the default.
 
-Nothing in the app copies bashcreator.net's code. A portrait URL from that site is stored as text and is not downloaded.
+Nothing in the app copies bashcreator.net's code. Wiki portrait lookup runs only when you paste a wiki URL and the device is online.
 
 ## House rules
 
@@ -34,7 +36,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.3.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.4.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -42,7 +44,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.3.apk
+adb install -r bash-creator-v0.1.4.apk
 ```
 
 ## Rebuild
@@ -54,7 +56,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call that check. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.3.apk` and `bash-creator-pwa-v0.1.3.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.4.apk` and `bash-creator-pwa-v0.1.4.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
@@ -66,11 +68,11 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, and roll modifiers.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs.
 
 ## Known limits
 
-- A bashcreator.net export can be pasted or opened as a `.json` or `.txt` file. Portrait URLs are stored as text and are not downloaded.
+- A bashcreator.net export can be pasted or opened as a `.json` or `.txt` file. A portrait URL from that export is kept and shown on the sheet when the image can load.
 - Growing's "half your body weight, if higher" lift is not applied. The character has no body weight.
 - Cosmic opens at 60. The campaign total is an editable number, including above 60.
 - Mystery Men (20) is included because it is in the rules file.
@@ -97,4 +99,4 @@ Share text, Export PDF, and Export JSON use the iOS share sheet when Safari allo
 
 ## Offline
 
-Fonts, the rules file, and the UI are bundled. The character sheet does not call a server. The optional password check is the one network call, and it is off for GitHub Pages and for the Android app. The Android manifest does not request `INTERNET`, and the Android app does not register the service worker. Safari does: `sw.js` precaches the built files, including the rules, under the same base path as the page. Characters stay in IndexedDB (or localStorage). Uninstalling the app, or removing the home-screen icon and its data, deletes them.
+Fonts, the rules file, and the UI are bundled. The character sheet does not call a server except when you look up a wiki portrait. The optional password check is off for GitHub Pages and for the Android app. The Android manifest does not request `INTERNET`, so wiki lookup and remote portrait images need the web or home-screen app; a local uploaded portrait still works in the APK. The Android app does not register the service worker. Safari does: `sw.js` precaches the built files, including the rules, under the same base path as the page. Characters stay in IndexedDB (or localStorage). Uninstalling the app, or removing the home-screen icon and its data, deletes them.

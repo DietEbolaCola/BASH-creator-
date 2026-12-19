@@ -1,16 +1,20 @@
 import { useMemo, useState } from "react";
 import type { RollTarget } from "../engine/abilities";
+import { netDamage } from "../engine/health";
 import {
   cryptoRng,
   defaultActiveIds,
   rollAbility,
   rollArtifactDice,
+  rollHeroDice,
   scoreRoll,
   type DiceGroup,
   type ScoredRoll,
 } from "../engine/roll";
-import { artifactsOf, type Artifact, type Character } from "../model/character";
+import { artifactsOf, now, type Artifact, type Character } from "../model/character";
+import { barrierOf, heroDiceOf, spendHeroDice } from "../model/play";
 import { Overlay } from "./bits";
+import { applyBarrierDelta, applyRolledDamage, applyRolledHealing } from "./healthTracker";
 
 export type RecentRoll = {
   id: string;
@@ -30,25 +34,51 @@ function finishGroup(artifact: Artifact, dice: ReturnType<typeof rollArtifactDic
   };
 }
 
+function heroGroup(dice: ReturnType<typeof rollHeroDice>): DiceGroup {
+  return {
+    id: "hero",
+    label: "Hero Dice",
+    kind: "hero",
+    dice,
+    total: dice.reduce((sum, die) => sum + die.value, 0),
+    exploded: dice.some((die) => die.exploded),
+  };
+}
+
 export function RollCalculator({
   character,
+  derivedHits,
+  startingHeroDice,
   target,
   recent,
   onRecent,
+  onChange,
   onClose,
 }: {
   character: Character;
+  derivedHits: number;
+  startingHeroDice: number;
   target: RollTarget;
   recent: RecentRoll[];
   onRecent: (roll: RecentRoll) => void;
+  onChange: (character: Character) => void;
   onClose: () => void;
 }) {
   const artifacts = artifactsOf(character);
+  const available = heroDiceOf(character, startingHeroDice);
+  const barrier = barrierOf(character);
   const [activeIds, setActiveIds] = useState(() => defaultActiveIds(artifacts));
   const [diceMod, setDiceMod] = useState(0);
   const [multiplierMod, setMultiplierMod] = useState(0);
   const [resultMod, setResultMod] = useState(target.resultBonus);
+  const [heroCount, setHeroCount] = useState(0);
+  const [heroExplode, setHeroExplode] = useState(false);
+  const [spentThisRoll, setSpentThisRoll] = useState(false);
   const [rolledZeroRule, setRolledZeroRule] = useState(target.multiplier <= 0);
+  const [customAmount, setCustomAmount] = useState("");
+  const [incoming, setIncoming] = useState("");
+  const [overheal, setOverheal] = useState(false);
+  const [applyNote, setApplyNote] = useState("");
   const [groups, setGroups] = useState<DiceGroup[]>(() => {
     const rolled = rollAbility(
       {
@@ -59,6 +89,7 @@ export function RollCalculator({
         diceMod: 0,
         multiplierMod: 0,
         resultMod: target.resultBonus,
+        heroDiceCount: 0,
       },
       cryptoRng(),
     );
@@ -74,11 +105,16 @@ export function RollCalculator({
       diceMod,
       multiplierMod,
       resultMod,
+      heroDiceCount: heroCount,
+      heroDiceExplode: heroExplode,
     }),
-    [target, artifacts, activeIds, diceMod, multiplierMod, resultMod],
+    [target, artifacts, activeIds, diceMod, multiplierMod, resultMod, heroCount, heroExplode],
   );
   const scored: ScoredRoll = scoreRoll(settings, groups);
   const diceMismatch = scored.zeroRule !== rolledZeroRule;
+  const amount = customAmount.trim() ? Math.max(0, Math.round(Number(customAmount) || 0)) : scored.total;
+  const incomingDamage = Math.max(0, Math.round(Number(incoming) || 0));
+  const soakNet = incoming.trim() ? netDamage(incomingDamage, scored.total) : null;
 
   const remember = (roll: ScoredRoll) => {
     onRecent({
@@ -89,16 +125,64 @@ export function RollCalculator({
     });
   };
 
-  const reroll = () => {
-    remember(scored);
-    const next = rollAbility(settings, cryptoRng());
+  const rollFresh = (count: number, explode: boolean) => {
+    const next = rollAbility({ ...settings, heroDiceCount: count, heroDiceExplode: explode }, cryptoRng());
     setGroups(next.groups);
     setRolledZeroRule(next.zeroRule);
+    setSpentThisRoll(false);
+  };
+
+  const reroll = () => {
+    remember(scored);
+    rollFresh(heroCount, heroExplode);
   };
 
   const close = () => {
     remember(scored);
     onClose();
+  };
+
+  const setHeroSelection = (count: number, explode = heroExplode) => {
+    const nextCount = Math.max(0, count);
+    setHeroCount(nextCount);
+    setHeroExplode(explode);
+    const withoutHero = groups.filter((group) => group.kind !== "hero");
+    if (nextCount === 0) {
+      setGroups(withoutHero);
+      return;
+    }
+    setGroups([...withoutHero, heroGroup(rollHeroDice(cryptoRng(), nextCount, explode))]);
+  };
+
+  const spend = (count: number) => {
+    const result = spendHeroDice(available, count);
+    onChange({ ...character, heroDice: result.remaining, updatedAt: now() });
+    return result;
+  };
+
+  const rollAndSpend = () => {
+    remember(scored);
+    const count = Math.max(1, heroCount);
+    const result = spend(count);
+    setHeroCount(count);
+    rollFresh(count, heroExplode);
+    setSpentThisRoll(true);
+    setApplyNote(
+      result.short
+        ? `Spent ${result.spent} Hero ${result.spent === 1 ? "Die" : "Dice"}. The pool was short, so track any extra dice by hand.`
+        : `Spent ${count} Hero ${count === 1 ? "Die" : "Dice"}. ${result.remaining} left.`,
+    );
+  };
+
+  const spendToReroll = () => {
+    remember(scored);
+    const result = spend(1);
+    rollFresh(heroCount, heroExplode);
+    setApplyNote(
+      result.short
+        ? "No Hero Dice left in the pool. Re-rolled anyway so you can track it by hand."
+        : `Spent 1 Hero Die to re-roll. ${result.remaining} left.`,
+    );
   };
 
   const toggleArtifact = (artifact: Artifact) => {
@@ -130,7 +214,10 @@ export function RollCalculator({
             </p>
             <div className="dice-row">
               {group.dice.map((die, index) => (
-                <span key={`${group.id}-${index}`} className={die.exploded ? "die exploded" : "die"}>
+                <span
+                  key={`${group.id}-${index}`}
+                  className={`die${die.exploded ? " exploded" : ""}${group.kind === "hero" ? " hero" : ""}`}
+                >
                   {die.value}
                   {die.exploded ? "!" : ""}
                 </span>
@@ -138,6 +225,145 @@ export function RollCalculator({
             </div>
           </div>
         ))}
+
+        <section className="stack hero-roll">
+          <h3>Hero Dice</h3>
+          <p className="small">
+            {available} available
+            {available === 0 ? " · tracking can continue by hand" : ""}
+            {heroCount > 0 && !spentThisRoll ? " · selected dice are on this roll but not spent yet" : ""}
+          </p>
+          <div className="chips">
+            {Array.from({ length: Math.max(available, heroCount, 0) + 1 }, (_, count) => (
+              <button
+                key={count}
+                type="button"
+                aria-pressed={heroCount === count}
+                onClick={() => setHeroSelection(count)}
+              >
+                {count}
+              </button>
+            ))}
+            <button type="button" onClick={() => setHeroSelection(heroCount + 1)}>
+              +1
+            </button>
+          </div>
+          <button
+            type="button"
+            className="toggle card"
+            aria-pressed={heroExplode}
+            onClick={() => setHeroSelection(heroCount, !heroExplode)}
+          >
+            <span>
+              <strong>Hero Dice explode on 6</strong>
+              <p className="small muted">Off is the table default: each Hero Die is a flat +1d6 before multiplying.</p>
+            </span>
+            <span className="switch" data-on={heroExplode ? "true" : "false"} />
+          </button>
+          <button type="button" className="primary" onClick={rollAndSpend} disabled={heroCount <= 0 && available <= 0}>
+            Roll & Spend Hero Die
+          </button>
+          <button type="button" className="ghost" onClick={spendToReroll}>
+            Spend 1 Hero Die to Re-roll
+          </button>
+        </section>
+
+        <section className="stack apply-roll">
+          <h3>Apply to Health / Barrier</h3>
+          <p className="small muted">Uses the roll total unless you type a custom amount.</p>
+          <label className="field">
+            Custom amount
+            <input
+              type="number"
+              min={0}
+              value={customAmount}
+              placeholder={String(scored.total)}
+              onChange={(event) => setCustomAmount(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="toggle card"
+            aria-pressed={overheal}
+            onClick={() => setOverheal((value) => !value)}
+          >
+            <span>
+              <strong>Allow overheal</strong>
+              <p className="small muted">Off clamps healing at Max Hits.</p>
+            </span>
+            <span className="switch" data-on={overheal ? "true" : "false"} />
+          </button>
+          <div className="row">
+            <button
+              type="button"
+              className="primary grow"
+              onClick={() => {
+                onChange(applyRolledHealing(character, derivedHits, amount, overheal));
+                setApplyNote(`Healed ${amount} Hits.`);
+              }}
+            >
+              Apply Result as Healing (+)
+            </button>
+          </div>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => {
+              onChange(applyRolledDamage(character, derivedHits, amount));
+              setApplyNote(`Applied ${amount} damage.`);
+            }}
+          >
+            Apply Result as Damage (−)
+          </button>
+          <label className="field">
+            Incoming damage
+            <input
+              type="number"
+              min={0}
+              value={incoming}
+              placeholder="Optional, for Soak or Defence"
+              onChange={(event) => setIncoming(event.target.value)}
+            />
+          </label>
+          {soakNet != null ? (
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                onChange(applyRolledDamage(character, derivedHits, soakNet));
+                setApplyNote(`Incoming ${incomingDamage} − soak ${scored.total} = ${soakNet} damage.`);
+              }}
+            >
+              Apply net damage {soakNet}
+            </button>
+          ) : null}
+          {barrier.enabled ? (
+            <div className="row">
+              <button
+                type="button"
+                className="ghost grow"
+                onClick={() => {
+                  onChange(applyBarrierDelta(character, derivedHits, amount));
+                  setApplyNote(`Restored ${amount} Barrier Hits.`);
+                }}
+              >
+                Barrier +{amount}
+              </button>
+              <button
+                type="button"
+                className="ghost grow"
+                onClick={() => {
+                  onChange(applyBarrierDelta(character, derivedHits, -amount));
+                  setApplyNote(`Drained ${amount} Barrier Hits.`);
+                }}
+              >
+                Barrier −{amount}
+              </button>
+            </div>
+          ) : null}
+          {applyNote ? <p className="small">{applyNote}</p> : null}
+        </section>
+
         {artifacts.length ? (
           <div className="stack">
             <h3>Artifacts</h3>
