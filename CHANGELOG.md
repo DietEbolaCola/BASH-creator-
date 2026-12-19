@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- The character sheet rolls BASH! UE checks. Tap a stat, power, skill, or combat number to open the Roll Calculator. It shows exploding dice, artifact dice, and the equation, and keeps the last five rolls from this visit.
+- Artifacts are campaign gear at 0 Character Points. Add, edit, equip, and unequip them on the sheet or in the builder. They travel with JSON, text, and PDF export. Older saves and bashcreator.net files load with an empty artifact list.
+
 ## Unreleased
 
 - Vite's base path follows `VITE_BASE_PATH`, so the GitHub Pages build lives under `/BASH-creator-/`.

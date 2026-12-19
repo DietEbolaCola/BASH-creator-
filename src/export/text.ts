@@ -1,6 +1,6 @@
 import type { Evaluation, PowerLine } from "../engine/evaluate";
 import { houseSummary, type HouseRules } from "../engine/house";
-import type { Character } from "../model/character";
+import { artifactsOf, type Character } from "../model/character";
 import type { Ruleset } from "../rules/types";
 
 function powerBlock(line: PowerLine, indent: string): string[] {
@@ -95,6 +95,20 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
     lines.push(
       `${skill.category === "mental" ? "Mental" : "Physical"} ${skill.skill} x${skill.multiplier} · ${skill.slots} slots · ${skill.specialties.join(", ") || "no specialty"}`,
     );
+  }
+  const artifacts = artifactsOf(character);
+  lines.push("", "ARTIFACTS", "Campaign Gear · 0 CP");
+  if (artifacts.length === 0) lines.push("None");
+  for (const artifact of artifacts) {
+    const bits = [
+      artifact.equipped ? "equipped" : "unequipped",
+      artifact.bonusDiceCount ? `+${artifact.bonusDiceCount}d6${artifact.bonusDiceExplode ? " exploding" : ""}` : "",
+      artifact.diceMod ? `dice ${artifact.diceMod > 0 ? "+" : ""}${artifact.diceMod}` : "",
+      artifact.multiplierMod ? `multiplier ${artifact.multiplierMod > 0 ? "+" : ""}${artifact.multiplierMod}` : "",
+      artifact.resultMod ? `result ${artifact.resultMod > 0 ? "+" : ""}${artifact.resultMod}` : "",
+    ].filter(Boolean);
+    lines.push(`${artifact.name.trim() || "Unnamed artifact"} — ${bits.join(" · ")}`);
+    if (artifact.notes.trim()) lines.push(`  ${artifact.notes.trim()}`);
   }
   lines.push("", "MENTAL MALFUNCTION", character.mentalMalfunction.trim() || "None");
   if (character.notes.trim()) lines.push("", "NOTES", character.notes.trim());

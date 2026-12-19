@@ -17,8 +17,41 @@ describe("import pipeline", () => {
     expect(result.mapperId).toBe("bash-creator");
     expect(result.character.name).toBe("Night Heron");
     expect(result.character.powers).toHaveLength(original.powers.length);
+    expect(result.character.artifacts).toEqual([]);
     expect(result.houseRules).toEqual(COREBOOK_PRESET);
     expect(evaluateCharacter(result.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
+  });
+
+  it("imports older native files that omit artifacts, and round-trips campaign gear", () => {
+    const original = sampleToCharacter(rules.samples[0]);
+    const legacy = toCharacterFile(original, COREBOOK_PRESET);
+    const stripped = JSON.parse(JSON.stringify(legacy)) as { character: { artifacts?: unknown } };
+    delete stripped.character.artifacts;
+    const restored = importDocument(stripped, rules);
+    expect(restored.character.artifacts).toEqual([]);
+    expect(evaluateCharacter(restored.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
+
+    original.artifacts = [
+      {
+        id: "starblade",
+        name: "Starblade",
+        equipped: true,
+        bonusDiceCount: 2,
+        bonusDiceExplode: true,
+        diceMod: 0,
+        multiplierMod: 1,
+        resultMod: 0,
+        notes: "Practice relic used only in tests.",
+      },
+    ];
+    const file = toCharacterFile(original, COREBOOK_PRESET);
+    const result = importDocument(JSON.parse(JSON.stringify(file)), rules);
+    expect(result.character.artifacts).toEqual(original.artifacts);
+    expect(evaluateCharacter(result.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
+    const text = characterToText(result.character, evaluateCharacter(result.character, rules, COREBOOK_PRESET), COREBOOK_PRESET, rules);
+    expect(text).toContain("ARTIFACTS");
+    expect(text).toContain("Campaign Gear · 0 CP");
+    expect(text).toContain("Starblade");
   });
 
   it("reads bashcreator.net nameAndLevel strings", () => {
@@ -100,6 +133,7 @@ describe("import pipeline", () => {
     ]);
     expect(character.advantages).toHaveLength(7);
     expect(character.disadvantages).toHaveLength(7);
+    expect(character.artifacts).toEqual([]);
 
     const table = evaluateCharacter(character, rules, TABLE_DEFAULTS);
     const costOf = (name: string) => table.powerLines.find((line) => line.name === name)?.cost;

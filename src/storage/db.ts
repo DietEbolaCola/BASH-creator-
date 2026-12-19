@@ -1,4 +1,9 @@
+import { coerceCharacter } from "../import/coerce";
 import type { Character } from "../model/character";
+
+function hydrate(value: unknown): Character | null {
+  return coerceCharacter(value);
+}
 
 const DB_NAME = "bash-creator";
 const STORE = "characters";
@@ -19,7 +24,12 @@ function openDb(): Promise<IDBDatabase> {
 function fallbackRead(): Character[] {
   try {
     const raw = localStorage.getItem(FALLBACK_KEY);
-    return raw ? (JSON.parse(raw) as Character[]) : [];
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item) => {
+      const character = hydrate(item);
+      return character ? [character] : [];
+    });
   } catch {
     return [];
   }
@@ -44,8 +54,11 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
 export async function listCharacters(): Promise<Character[]> {
   if (useFallback) return fallbackRead().sort(byUpdated);
   try {
-    const all = await withStore<Character[]>("readonly", (store) => store.getAll());
-    return all.sort(byUpdated);
+    const all = await withStore<unknown[]>("readonly", (store) => store.getAll());
+    return all.flatMap((item) => {
+      const character = hydrate(item);
+      return character ? [character] : [];
+    }).sort(byUpdated);
   } catch {
     useFallback = true;
     return fallbackRead().sort(byUpdated);

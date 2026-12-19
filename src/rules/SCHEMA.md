@@ -100,6 +100,7 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
     "mental": [{ "skill": "", "slots": 1, "specialties": [] }],
     "physical": []
   },
+  "artifacts": [],
   "createdAt": "",
   "updatedAt": ""
 }
@@ -114,6 +115,13 @@ A power instance:
 - `limitations[]`: `name`, optional `reduction` (Custom), optional `note`
 - `nested`: `null` or `{ "mode": "linked" | "multi-same" | "multi-different" | "multi-suite", "power": <power> }`
 - `sharesLimitationWith`: the other power's `id`, or `null`
+
+`artifacts` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each artifact is campaign gear and costs 0 Character Points:
+
+- `id`, `name`, `equipped` (default `true`)
+- `bonusDiceCount` (default `0`), `bonusDiceExplode` (default `true`)
+- `diceMod`, `multiplierMod`, `resultMod` (defaults `0`)
+- `notes`
 
 Export envelope:
 

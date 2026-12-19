@@ -6,7 +6,8 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 
 ## What you can do
 
-- Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, and review.
+- Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, artifacts, and review.
+- Tap a stat, power, skill, or combat number on the sheet to roll it with BASH! UE exploding dice. Artifacts are campaign gear at 0 Character Points and can add dice or modifiers to that roll.
 - Watch the point total. Leftover points are Hero Points. Spending past the campaign budget is Setbacks, not a blocked save.
 - Keep several characters on the phone. Duplicate, rename, delete.
 - Export JSON, plain text, or a PDF. Import a BASH Creator file, or paste the raw JSON from bashcreator.net (or choose a `.json` / `.txt` file). A portrait URL in that export is kept as text and is not downloaded.
@@ -33,7 +34,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.2.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.3.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -41,7 +42,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.2.apk
+adb install -r bash-creator-v0.1.3.apk
 ```
 
 ## Rebuild
@@ -53,7 +54,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call that check. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.2.apk` and `bash-creator-pwa-v0.1.2.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call that check. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.3.apk` and `bash-creator-pwa-v0.1.3.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
@@ -65,7 +66,7 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, and roll modifiers.
 
 ## Known limits
 
