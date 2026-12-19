@@ -1,0 +1,3738 @@
+{
+  "metadata": {
+    "title": "BASH! Ultimate Edition - core rules data for character creation",
+    "generated": "2026-12-17 (America/Chicago)",
+    "scope": "Core BASH! Ultimate Edition rules, with 2nd-printing updates tagged. Awesome Powers #1 powers that bashcreator.net offers behind a toggle are included but tagged awesome_powers_1. No Catalyst/Nexara content.",
+    "sources_verified": [
+      {
+        "id": "core_pdf",
+        "name": "Basic Action Super Heroes Ultimate Edition.pdf (Andrew's Google Drive)",
+        "detail": "137-page PDF, created 2009, modified 2010 = first printing text. Used for stats, scales, weaknesses, skills, advantages, disadvantages, limitations, enhancements, powers, movement."
+      },
+      {
+        "id": "screen_pdf",
+        "name": "Basic Action Super Heroes Ultimate Edition Narrator's Screen.pdf (Google Drive)",
+        "detail": "Checked for reference tables."
+      },
+      {
+        "id": "second_printing",
+        "name": "Second Printing Updates to BASH! UE (official errata PDF, bashrpg.com/SecondPrintingUpdatestoBASH.pdf)",
+        "detail": "Used for all core_2nd changes."
+      },
+      {
+        "id": "bashcreator",
+        "name": "bashcreator.net public JavaScript bundles (downloaded 2026-12-17)",
+        "detail": "Used to see which entries the site offers and how it totals points; not treated as rules authority."
+      },
+      {
+        "id": "ap_pdfs",
+        "name": "Awesome Powers Vol 1-10 PDFs (Google Drive)",
+        "detail": "Used only for the later-additions index (AP1 new powers; AP6 compiled enhancement/limitation lists; AP7-9 new advantages/disadvantages)."
+      }
+    ],
+    "not_found": [
+      "Tremendous Traits: no copy on the box or in Andrew's Google Drive; its contents are not listed here.",
+      "No rulebook text exists locally under /workspace/bash-docs or /workspace/BASH.txt (wiki lore only)."
+    ],
+    "conventions": "Summaries are paraphrased. source values: core_1st, core_2nd, awesome_powers_1, awesome_powers, bashcreator_custom.",
+    "uncertain_or_flagged": [
+      "Danger Sense: core book 2 pts; bashcreator.net charges 3 pts.",
+      "Linked/Multi-Power: book says Linked is added to the more expensive of the two powers; it does not say the second power is free. bashcreator.net stores the linked/multi power nested and only charges top-level powers, so linked powers cost nothing there. The Reverb sheet's listed power costs sum to 32 vs 26 in its header, a 6-pt gap consistent with Copycat Linked (7 pts, nested Nullification 5) and Super Speed Linked (6 pts, nested Super Running 2) - i.e. the site's behaviour. Needs Andrew/Narrator ruling; JSON supports both via modifiers.math_rules.linked_nested_powers_free.",
+      "Minimum power cost after limitations: book says minimum 1 point; bashcreator.net code has no visible floor (it subtracts the single largest limitation). Recommend enforcing 1 unless Narrator rules otherwise.",
+      "Derived stat 'base' multipliers equal the stat itself in the book and in bashcreator.net. The earlier Reverb summary in this chat showed base Priority x8 / Defence x8 for Agility 3, which matches neither.",
+      "Power level caps per campaign scale: the core book leaves maximum power levels to the Narrator; no fixed caps per scale are given."
+    ]
+  },
+  "power_levels": [
+    {
+      "name": "Mystery Men",
+      "character_points": 20,
+      "recommended_stats_points": 12,
+      "recommended_powers_points": 8
+    },
+    {
+      "name": "Street Level",
+      "character_points": 25,
+      "recommended_stats_points": 14,
+      "recommended_powers_points": 11
+    },
+    {
+      "name": "World Class",
+      "character_points": 40,
+      "recommended_stats_points": 18,
+      "recommended_powers_points": 22
+    },
+    {
+      "name": "Cosmic",
+      "character_points": "60+",
+      "recommended_stats_points": "24+",
+      "recommended_powers_points": "36+"
+    }
+  ],
+  "power_levels_notes": "Recommended splits are guidelines; Narrator may set scales in between and set limits. Custom totals (e.g. 30) are handled by Hero Points/Setbacks.",
+  "attributes": {
+    "stats": [
+      {
+        "name": "Brawn",
+        "cost_per_point": 2,
+        "min": 0,
+        "max": 5,
+        "summary": "Strength and toughness; base for Soak, lifting, climbing, swimming."
+      },
+      {
+        "name": "Agility",
+        "cost_per_point": 2,
+        "min": 0,
+        "max": 5,
+        "summary": "Reflexes; base for Priority, Defence, running, physical skills."
+      },
+      {
+        "name": "Mind",
+        "cost_per_point": 2,
+        "min": 0,
+        "max": 5,
+        "summary": "Intellect, will, awareness; base for Mental Defence, ranged power damage, mental skills."
+      }
+    ],
+    "stat_cost_formula": "stat_points = 2 * (Brawn + Agility + Mind)",
+    "zero_stat_rule": "A stat of 0 rolls only 1d6 (explodes only on 6).",
+    "lift_lbs_by_brawn": {
+      "0": 20,
+      "1": 50,
+      "2": 400,
+      "3": 10000,
+      "4": 100000,
+      "5": 1000000
+    },
+    "lift_note": "0-2 from the Brawn table (cannot lift 50 / at least 50 / 400 lbs); 3-5 are 'several', 'tens of', 'hundreds of' tons in the book - the exact pound figures are bashcreator.net's benchmarks.",
+    "derived_stats": {
+      "priority": {
+        "formula": "Agility + Super Speed bonus (+1 at level 3, +2 at level 5) + 2 if Danger Sense + 1 if Martial Arts Mastery Fast style",
+        "kind": "multiplier"
+      },
+      "defence": {
+        "formula": "Agility + Deflect level + 2 if Danger Sense",
+        "kind": "multiplier"
+      },
+      "mental_defence": {
+        "formula": "Mind + 2 * Mind Shield level",
+        "kind": "multiplier"
+      },
+      "soak": {
+        "formula": "Brawn + Armor level",
+        "kind": "multiplier"
+      },
+      "hits": {
+        "formula": "100 (80 with Age (Old))",
+        "kind": "hits"
+      },
+      "lift": {
+        "formula": "lift_lbs_by_brawn[Brawn]; Heightened (Brawn) triples it; Growing uses half body weight if higher; Shrinking divides by 2*level",
+        "kind": "weight"
+      },
+      "run": {
+        "formula": "Agility * 3; Super Running n: Agility * (3 + n); Fleet of Foot: Agility * 4 (min 1)",
+        "kind": "squares_per_panel"
+      },
+      "jump": {
+        "formula": "Brawn^2; Super Jump: 10 * Brawn^2; Fleet of Foot: Brawn^2 + 1",
+        "kind": "squares"
+      },
+      "climb": {
+        "formula": "Brawn (Clinging lets you climb at run speed)",
+        "kind": "squares_per_panel"
+      },
+      "swim": {
+        "formula": "Brawn; Super Swimming n: Brawn * (1 + n)",
+        "kind": "squares_per_panel"
+      }
+    },
+    "result_bonuses": "Heightened and Growing give Result Bonuses (+3 per Heightened stat; +5 per Growing level to Brawn rolls), which add to the final result, not the multiplier."
+  },
+  "powers": [
+    {
+      "name": "Bouncing",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 3
+      },
+      "summary": "Immune to slam, fall and knock-back damage; bounce off surfaces for extra slam momentum.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Clinging",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Climb and walk on walls and ceilings.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "climb": "can climb at run speed"
+      }
+    },
+    {
+      "name": "Flight",
+      "category": "Movement",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Fly 5 squares per panel for each level.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Gliding",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Glide downward at Agility x4 per panel; no falling damage.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Hovering",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Hover just above stable ground at Agility x4 per panel; half falling damage.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Super Jump",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Leap 10x normal jump distance.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "core_1st_cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "notes": "1st printing cost 2 pts; 2nd printing reduced it to 1 pt."
+    },
+    {
+      "name": "Super Running",
+      "category": "Movement",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Run Agility x (3 + level) squares per panel.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "run_squares_per_panel": "Agility * (3 + level)"
+      }
+    },
+    {
+      "name": "Super Speed",
+      "category": "Movement",
+      "levels": "3 or 5",
+      "cost": {
+        "type": "table",
+        "by_level": {
+          "3": 3,
+          "5": 5
+        }
+      },
+      "summary": "Level 3: one extra panel per page (or +1 Agility); level 5: two extra panels (or +2 Agility). Tiring.",
+      "descriptors": [
+        "Tiring",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "priority": "+1 (level 3) or +2 (level 5)"
+      }
+    },
+    {
+      "name": "Super Swimming",
+      "category": "Movement",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Swim Brawn x (1 + level) squares per panel; hold breath longer.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "swim_squares_per_panel": "Brawn * (1 + level)"
+      }
+    },
+    {
+      "name": "Super Swimming (Burrowing)",
+      "category": "Movement",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Super Swimming: move through earth/sand at the same speeds.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Swinging",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Swing on a line (web, grapple) at Agility x4.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Teleportation",
+      "category": "Movement",
+      "levels": "1-10",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Instantly move to another location; distance grows with level.",
+      "descriptors": [
+        "Concentration*"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "notes": "Book notes levels above 5 exceed the usual cap and are meant for plot devices/starships; Narrators may cap at 5."
+    },
+    {
+      "name": "Teleportation (Gateway)",
+      "category": "Movement",
+      "levels": "1-10",
+      "cost": {
+        "type": "per_level_plus",
+        "points_per_level": 1,
+        "flat": 1
+      },
+      "summary": "Alternate of Teleportation: opens a doorway others can pass through.",
+      "descriptors": [
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Teleportation (Dimensional)",
+      "category": "Movement",
+      "levels": "1 or 3",
+      "cost": {
+        "type": "table",
+        "by_level": {
+          "1": 1,
+          "3": 3
+        }
+      },
+      "summary": "Alternate of Teleportation: travel to one (1 pt) or any (3 pts) other dimension.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Water Walking",
+      "category": "Movement",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Walk on water and other unstable surfaces.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Armor",
+      "category": "Combat",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Adds its level to Soak.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "soak": "+level"
+      }
+    },
+    {
+      "name": "Continual Damage",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Ongoing damage each page until the target soaks it.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Damage Aura",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Anyone touching you (or in its Burst) takes 1 DM per level.",
+      "descriptors": [
+        "Personal",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Damage Aura (Damage Field)",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level_plus",
+        "points_per_level": 1,
+        "flat": 1
+      },
+      "summary": "Alternate of Damage Aura: leaves damaging zones that last 3 pages.",
+      "descriptors": [
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Deflect",
+      "category": "Combat",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Adds its level to Defence; doubles on a successful defence can reflect a ranged attack. Cannot deflect Bursts.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "defence": "+level"
+      }
+    },
+    {
+      "name": "Force Field",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Barrier with Mind x10 + 30 per level Hits that soaks 10 automatically.",
+      "descriptors": [
+        "Range",
+        "Area",
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Force Field (Damage Shield)",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Force Field: splits levels between shield Hits and damage to those who touch it.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Immobilization",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Holds a target until it breaks free with a Brawn check (difficulty 10 per point of strength, max 30).",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Immunity",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Immune to one specific harmful thing per level.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Nullify",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Hit a target, then contest your level against its power level to switch that power off for the scene.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_as 'Nullification'"
+    },
+    {
+      "name": "Push",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Like Special Attack but deals double knock-back instead of Hits damage.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Resistance",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Each level gives half effect (or double endurance) against two chosen harmful things.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Slow",
+      "category": "Combat",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Mind contest to halve a target's movement for a page or more.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Special Attack",
+      "category": "Combat",
+      "levels": "0-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Attack whose levels split between +to-hit multiplier and +damage multiplier.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "notes": "2nd printing: may be taken at level 0 just to add Range/Area to a stat-based attack.",
+      "level_allocation": "levels split between to-hit bonus and damage bonus; optional sub-types Hand-to-Hand/Thrown (Brawn base damage) or Ranged (Mind base damage)"
+    },
+    {
+      "name": "Weaken",
+      "category": "Combat",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "On a hit, contest level+1 vs target's highest stat to give one chosen stat a dice penalty (max -4).",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Keen Senses",
+      "category": "Perception",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Mind +3 for checks with one chosen sense; may be bought several times.",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Scan",
+      "category": "Perception",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Detect or analyse something; adds level to Mind for the check.",
+      "descriptors": [
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Super Senses",
+      "category": "Perception",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "One extraordinary sense per level (infrared, radio hearing, etc.).",
+      "descriptors": [
+        "Sustained",
+        "Personal"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "core_1st_cost": {
+        "type": "first_plus_extra",
+        "first_level": 2,
+        "each_additional_level": 1,
+        "min_level": 2,
+        "max_level": 5
+      },
+      "notes": "1st printing: 2 pts for the first sense + 1 pt each extra (2-5 pts). 2nd printing: 1 pt per sense (1-5 pts)."
+    },
+    {
+      "name": "X-Ray Vision",
+      "category": "Perception",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 3
+      },
+      "summary": "See through up to 5 feet of solid material except lead.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Clairvoyance",
+      "category": "Mental",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Visions of one (1 pt), two (2 pts) or all three (3 pts) of past, present, future.",
+      "descriptors": [
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Confusion",
+      "category": "Mental",
+      "levels": "1-2",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Mind contest to give targets -2 (1 pt) or -4 (2 pts) dice on Agility rolls.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Danger Sense",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "+2 Defence and Priority; halves penalties from confusion, blindness, invisible foes.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_but_differs",
+      "notes": "bashcreator.net lists Danger Sense at 3 pts (and upgrades saved 'Danger Sense 2' to 3); the core book (1st printing) lists 2 pts, and the 2nd-printing errata does not change it.",
+      "derived_effects": {
+        "defence": "+2",
+        "priority": "+2"
+      }
+    },
+    {
+      "name": "Daze",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Mental attack that makes the target lose panels until it passes a Mind check; +1 pt option to also repel.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Illusion",
+      "category": "Mental",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Create false sensory images; levels buy sensory components, size and range; Variable included free.",
+      "descriptors": [
+        "Range",
+        "Burst",
+        "Variable"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "core_1st_cost": {
+        "type": "per_level",
+        "points_per_level": 1,
+        "min_level": 1,
+        "max_level": 3
+      },
+      "notes": "1st printing range 1-3 pts; 2nd printing extends to 1-5 pts."
+    },
+    {
+      "name": "Invisibility",
+      "category": "Mental",
+      "levels": "1, 3 or 5",
+      "cost": {
+        "type": "table",
+        "by_level": {
+          "1": 1,
+          "3": 3,
+          "5": 5
+        }
+      },
+      "summary": "Invisible when still (1), while moving (3), or even while fighting (5).",
+      "descriptors": [
+        "Personal",
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Memory Tampering",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 4
+      },
+      "summary": "Alter or erase one sequence of memories; works only once on a given person.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Mind Control",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 5
+      },
+      "summary": "Take over a target's mind and issue commands via Mind contests.",
+      "descriptors": [
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Mind Shield",
+      "category": "Mental",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Each level adds +2 to Mental Defence.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "mental_defence": "+2 per level"
+      }
+    },
+    {
+      "name": "Mind Spikes",
+      "category": "Mental",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Mental attackers/readers take 1 DM per level (soaked with Mind).",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Mind Spikes (Mind Blast)",
+      "category": "Mental",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Mind Spikes: ranged mental attack doing 1 DM per level.",
+      "descriptors": [
+        "Ranged",
+        "Concentration"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "notes": "Added as an alternate power in the 2nd printing."
+    },
+    {
+      "name": "Omni-Linguist",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Speak and understand all languages.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Omni-Reader",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Read and write all languages.",
+      "descriptors": [
+        "Personal",
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Restore",
+      "category": "Mental",
+      "levels": "2-5",
+      "cost": {
+        "type": "fixed_base_plus_range_area",
+        "base_points": 2
+      },
+      "summary": "End a debilitating condition on an ally; Range/Area added at usual cost.",
+      "descriptors": [
+        "Range",
+        "Area"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Suggestion",
+      "category": "Mental",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Mind contest to make a calm target follow a simple, non-dangerous instruction.",
+      "descriptors": [
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Telekinesis",
+      "category": "Mental",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Move objects with the mind; acts as Brawn equal to level for lifting/damage, Mind to hit.",
+      "descriptors": [
+        "Range 5 squares",
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Telepath",
+      "category": "Mental",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Empathy (1), reading thoughts (2), or two-way telepathy (3).",
+      "descriptors": [
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Attack Weak Point",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Double damage when you hit by 20 or more.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Double Taps",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Fire a ranged weapon twice at one target; no moving or other powers that page.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Disarm Expert",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "+2 dice to disarm or break gadgets.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Fleet of Foot",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Run Agility x4 per panel and jump Brawn+1 squares; not Super Movement.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "run_squares_per_panel": "Agility * 4",
+        "jump": "Brawn + 1"
+      }
+    },
+    {
+      "name": "Heightened",
+      "category": "Intense Training",
+      "levels": "fixed (up to 3 times, once per stat)",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "+3 Result Bonus to all rolls with one chosen stat (incl. damage, defence, soak, priority).",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "result_bonus": "+3 to chosen stat's rolls",
+        "lift": "Heightened Brawn triples lifting benchmark"
+      }
+    },
+    {
+      "name": "Martial Arts Mastery",
+      "category": "Intense Training",
+      "levels": "1-3",
+      "cost": {
+        "type": "table",
+        "by_level": {
+          "1": 1,
+          "2": 2,
+          "3": 3
+        }
+      },
+      "summary": "Level 1 = one style, level 2 = three styles, level 3 = all five styles.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "priority": "+1 if Fast style"
+      },
+      "styles": {
+        "Fast": "Priority = Agility + 1; kip-up on a 20 Acrobatics check",
+        "Tough": "Brawn counts +2 (max 5) for soak/knock-back vs unarmed (2nd: hand-to-hand) attacks",
+        "Defensive": "+2 Defence (max x5) vs hand-to-hand attacks",
+        "Grappling": "Reversal on beating a grapple by 10, even on foe's panel; +1 wrestling multiplier (max x5)",
+        "Tricky": "If a hand-to-hand attack misses you and your defence roll is doubles, free unarmed counterattack"
+      },
+      "styles_per_level": {
+        "1": 1,
+        "2": 3,
+        "3": 5
+      }
+    },
+    {
+      "name": "Offhand Shooting",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Two one-handed ranged attacks per panel, each at -2 dice.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Paired Weapons",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Extra hand-to-hand attack, both attacks at -1 die.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Skillful",
+      "category": "Intense Training",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "2 extra skill slots per level.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Swift Strike",
+      "category": "Intense Training",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "One extra hand-to-hand attack per page; attacks at -1 die.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Weapon Technique",
+      "category": "Intense Training",
+      "levels": "1-2",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Each level gives +1 to hit or +1 DM with one chosen weapon.",
+      "descriptors": [
+        "Personal"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Conjuring",
+      "category": "Mastery",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Create inanimate objects out of nothing (Mind check by item value/size).",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Transmutation",
+      "category": "Mastery",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Conjuring: turn existing materials into other things.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Sense X",
+      "category": "Mastery",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 1
+      },
+      "summary": "Detect a chosen thing X with a Mind check.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Summoning",
+      "category": "Mastery",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Call creatures with a stat pool of level+2 and power points equal to level.",
+      "descriptors": [
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Summoning (Animation)",
+      "category": "Mastery",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Summoning: bring existing objects to life (Mind max 1).",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "X Mastery",
+      "category": "Mastery",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Call and control a chosen element/category X over growing range and area.",
+      "descriptors": [
+        "Maintained",
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Boost",
+      "category": "Bio Manipulation",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Raise one stat by its level, only under a stated condition or circumstance.",
+      "descriptors": [
+        "Situational"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "derived_effects": {
+        "stat": "+level to chosen stat when condition applies"
+      }
+    },
+    {
+      "name": "Changeling",
+      "category": "Bio Manipulation",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 2
+      },
+      "summary": "Change appearance, clothing and voice to resemble someone; Mind contest to pass unnoticed.",
+      "descriptors": [
+        "Maintained",
+        "Personal"
+      ],
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Copycat",
+      "category": "Bio Manipulation",
+      "levels": "2-10 (even)",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Copy powers seen in use (usually by touch); every 2 levels copies 1 pt of powers; each use lowers Copycat by 2 for the scene.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "notes": "May exceed the campaign power cap, up to double."
+    },
+    {
+      "name": "Copycat (Skill Mimic)",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Alternate of Copycat: mimic one observed skill per level.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Duplication",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Make clones that share your mind; Hits split among them.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Extra Limbs",
+      "category": "Bio Manipulation",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Extra arms/tail giving +1 die per level to helpful skill and wrestling rolls.",
+      "descriptors": [
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Ghost Form",
+      "category": "Bio Manipulation",
+      "levels": "1-3",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Become semi-solid (1), liquid/gas (2) or fully insubstantial (3).",
+      "descriptors": [
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Ghost Form (Astral Projection)",
+      "category": "Bio Manipulation",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 4
+      },
+      "summary": "Alternate of Ghost Form: send out a ghostly self while the body stays behind.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Growing",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Grow larger: +5 result per level to Brawn rolls, but -1 defence die per level.",
+      "descriptors": [
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Growing (Density Increase)",
+      "category": "Bio Manipulation",
+      "levels": "levels 1-5 as Growing, cost = level + 1",
+      "cost": {
+        "type": "per_level_plus",
+        "points_per_level": 1,
+        "flat": 1
+      },
+      "summary": "Alternate of Growing: gain mass without changing size.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Healing",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Heal level x2d6 in a panel; outside combat 10 Hits/hour per level.",
+      "descriptors": [
+        "Concentration"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Mimic",
+      "category": "Bio Manipulation",
+      "levels": "3 or 4",
+      "cost": {
+        "type": "table",
+        "by_level": {
+          "3": 3,
+          "4": 4
+        }
+      },
+      "summary": "Turn into an inanimate object (4 pts also allows partial transformation).",
+      "descriptors": [
+        "Maintained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Shape-Shifting",
+      "category": "Bio Manipulation",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 4
+      },
+      "summary": "Change form, rearranging Brawn and Agility or trading stat points for powers.",
+      "descriptors": [],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Shrinking",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Shrink: +1 defence die per level (to 4), but Brawn dice penalties and slower movement.",
+      "descriptors": [
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Stretching",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Stretch limbs; reach = 2 x level squares.",
+      "descriptors": [
+        "Sustained"
+      ],
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Absorption",
+      "category": "Combat",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 4
+      },
+      "summary": "Immune to one harmful energy/substance and heal x2 from the damage roll of such attacks.",
+      "descriptors": [],
+      "source": "awesome_powers_1",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_toggle_AP1"
+    },
+    {
+      "name": "Imbue",
+      "category": "Bio Manipulation",
+      "levels": "1-5",
+      "cost": {
+        "type": "per_level",
+        "points_per_level": 1
+      },
+      "summary": "Lend allies one of your powers up to your Imbue level; level drops by 1 per use.",
+      "descriptors": [
+        "Maintained"
+      ],
+      "source": "awesome_powers_1",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_toggle_AP1"
+    },
+    {
+      "name": "Trample",
+      "category": "Combat",
+      "levels": "fixed",
+      "cost": {
+        "type": "fixed",
+        "points": 3
+      },
+      "summary": "Brawn-based area attack (+3 DM) while moving through smaller creatures.",
+      "descriptors": [],
+      "source": "awesome_powers_1",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_toggle_AP1"
+    }
+  ],
+  "modifiers": {
+    "limitations": [
+      {
+        "name": "Activation",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Roll 1d6 when used; on a 1 the power fails for that page.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Always On",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Sustained power that cannot be switched off (only if that is a real burden).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "applies_to": "Sustained powers"
+      },
+      {
+        "name": "Burn-Out",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "After each use roll 1d6; if <= power's point cost it is spent for the scene.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Charges (Per Day)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Limited daily uses: 9 minus the power's level.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Charges (Per Scene)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Three uses per scene.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Concentration",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "While using it you cannot attack or use other powers, move at half speed, and act at the end of the page.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Disorienting",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "You can take no action on the page after using it.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Energy Cost",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Uses points from a shared Energy reserve (10, +1 per extra Energy Cost power).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Fading",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Loses 1 level each time it is used in a scene; resting a panel restores 1 level.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Finite",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "After each use roll 1d6; if <= level the power is one-third drained; three such results exhaust it for the issue/day.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Gadget (Easily Taken)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Power comes from an item that enemies can disarm or take away.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Gadget (Fragile)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Gadget with only 10 Hits and 5 Soak per level (normal gadget: 20 Hits / 10 Soak per level).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Gadget (Ammunition)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Gadget with limited uses like Burn-Out/Charges/Finite but with one extra use, or single use at +3 levels.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "subtypes_on_bashcreator": [
+          "Gadget (Ammunition - Burn-Out)",
+          "Gadget (Ammunition - Charges per Day)",
+          "Gadget (Ammunition - Charges per Scene)",
+          "Gadget (Ammunition - Finite)",
+          "Gadget (Ammunition - Single Use)"
+        ]
+      },
+      {
+        "name": "Gadget (Weakness)",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Gadget takes triple damage from one specified attack type.",
+        "source": "core_2nd",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "notes": "Added to the Gadget limitation in the 2nd printing."
+      },
+      {
+        "name": "Gradual",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Starts each scene at level 0 and gains levels over time or as a condition occurs.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Immobile",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Cannot be used if you move.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Only Affects Others",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Cannot affect yourself (only limiting if it otherwise could help you).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Only Affects X",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Works only on certain things or in a limited way.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Personal",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Cannot affect anyone but yourself (only limiting if it normally could).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Same Source",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Shares a depletable source with another power that has Finite, Burn-Out or Tiring.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Single Use",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Usable once per issue, but 2 levels stronger than paid for (may exceed campaign maximum by 2).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Situational",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Works only (or does not work) under certain conditions, times or places.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Time",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Takes minutes or longer to use, so unusable in combat.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Tiring",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": 1
+        },
+        "summary": "Cannot be used more than 2 pages in a row without pushing yourself.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Custom",
+        "type": "limitation",
+        "cost": {
+          "kind": "reduction",
+          "points": "1 or 2 (user-defined)"
+        },
+        "summary": "Player/Narrator-defined limitation.",
+        "source": "bashcreator_custom",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "notes": "bashcreator.net convenience entry, not a named book rule; the book allows making up limitations with the Narrator."
+      }
+    ],
+    "enhancements": [
+      {
+        "name": "Affects Others",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Cancels Personal; lets the power affect others (unwilling targets need a Called Shot, per 2nd printing).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Affects X",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Lets the power affect a target type it normally cannot.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1,
+          "plus": "area size cost"
+        },
+        "summary": "Adds Area to a power that doesn't normally have it: +1 plus the area's cost.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area (Burst)",
+        "type": "area_option",
+        "cost": {
+          "kind": "add",
+          "points_by_size": {
+            "Small (2x2)": 1,
+            "Medium (5x5)": 2,
+            "Large (10x10)": 3,
+            "Huge (15x15)": 4
+          }
+        },
+        "summary": "Square area effect; targets defend instead of being rolled to hit.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area (Line)",
+        "type": "area_option",
+        "cost": {
+          "kind": "add",
+          "points_by_size": {
+            "Short (4x1)": 1,
+            "Medium (8x2)": 2,
+            "Long (16x4)": 3,
+            "Extreme (32x8)": 4
+          }
+        },
+        "summary": "Column-shaped area projecting away from the user; never combined with Range.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area (Arc)",
+        "type": "area_option",
+        "cost": {
+          "kind": "add",
+          "points_by_size": {
+            "Small (4x1)": 1,
+            "Medium (8x1)": 2,
+            "Large (15x1)": 3,
+            "Huge (30x1)": 4
+          }
+        },
+        "summary": "Line-like area that can bend and be used at range.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area (Cone)",
+        "type": "area_option",
+        "cost": {
+          "kind": "add",
+          "points_by_size": {
+            "Small (3x3 sides)": 1,
+            "Medium (7x7 sides)": 2,
+            "Large (14x14 sides)": 3,
+            "Extreme (20x20 sides)": 4
+          }
+        },
+        "summary": "Triangular area like half a Burst; cannot be combined with Range.",
+        "source": "core_2nd",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Area (Ricochet)",
+        "type": "area_option",
+        "cost": {
+          "kind": "add",
+          "points": "1 per extra target beyond the first"
+        },
+        "summary": "Bounces a ranged attack to more targets within 5 squares, -1 die per extra target.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "bashcreator_spelling": "Richochet"
+      },
+      {
+        "name": "Range (Close)",
+        "type": "range_option",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "5 square range.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Range (Mid)",
+        "type": "range_option",
+        "cost": {
+          "kind": "add",
+          "points": 2
+        },
+        "summary": "Range = 5 x damage multiplier (or power level).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Range (Long)",
+        "type": "range_option",
+        "cost": {
+          "kind": "add",
+          "points": 3
+        },
+        "summary": "Range = 10 x damage multiplier (or power level).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Range (Extreme)",
+        "type": "range_option",
+        "cost": {
+          "kind": "add",
+          "points": 4
+        },
+        "summary": "Range = 20 x damage multiplier (or power level).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Range",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1,
+          "plus": "range cost"
+        },
+        "summary": "Adds the Range descriptor to a power that doesn't normally have it: +1 plus the chosen range's cost.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Extended Duration",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points_by_duration": {
+            "minutes": 1,
+            "hours": 2,
+            "days": 3,
+            "weeks": 4,
+            "months": 5,
+            "indefinitely": 6
+          }
+        },
+        "summary": "Greatly extends a non-damaging power's duration.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Extra Effect",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "In a specific situation: +2 DM, +2 multiplier on non-damaging effects, or double duration (2nd: also small catch-all benefits with Narrator approval).",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Linked",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 2,
+          "plus": "the linked power is bought too (see math rules)"
+        },
+        "summary": "Two powers always used together; same range/area required. 2nd printing: only two powers may be linked.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Multi-Power",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Adds another power of equal or lower cost; the powers cannot be used at the same time.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Multi-Power (different category)",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 2
+        },
+        "summary": "Multi-Power where the added power is from a different power category.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Multi-power (Same Power Suite)",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Multi-Power within one Awesome Powers suite.",
+        "source": "awesome_powers",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present",
+        "notes": "Power Suites are an Awesome Powers concept."
+      },
+      {
+        "name": "Recharge",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "For Burn-Out or per-scene Charges powers: at panel start roll 1d6; above the level = recharged.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Second Nature (Sustained)",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Turns a Maintained power into Sustained.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Second Nature (Non-Tiring)",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Removes Tiring.",
+        "source": "core_2nd",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Second Nature (Non-Concentration)",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Removes Concentration.",
+        "source": "core_2nd",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Variable",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": 1
+        },
+        "summary": "Reassign the power's levels between effect, Range and Area each use.",
+        "source": "core_1st",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      },
+      {
+        "name": "Custom",
+        "type": "enhancement",
+        "cost": {
+          "kind": "add",
+          "points": "1-5 (user-defined)"
+        },
+        "summary": "Player/Narrator-defined enhancement.",
+        "source": "bashcreator_custom",
+        "missing_from_bashcreator_net": false,
+        "bashcreator_net": "present"
+      }
+    ],
+    "math_rules": {
+      "power_base_cost": "1 Character Point per level (some powers have fixed or table costs).",
+      "power_cost_formula": "max(minimum_power_cost, base_level_cost + sum(enhancement costs) - limitation_reduction)",
+      "limitation_reduction": "Limitations lower a power's cost by 1 in total, no matter how many limitations it has (only the single largest limitation counts; all core limitations are worth 1).",
+      "minimum_power_cost": 1,
+      "level_1_shared_limitation": "Two level-1 powers may share one limitation to make both cost 1 point total (2nd printing wording).",
+      "enhancement_over_cap": "Enhancements may push a power above the campaign point cap with Narrator permission.",
+      "linked_cost": 2,
+      "linked_rule": "Linked (+2) goes on the more expensive power; the linked power may be worth up to the host power's cost (excluding Linked/Multi-Power); both always used together and need the same range/area; max two powers linked.",
+      "linked_nested_powers_free": false,
+      "linked_nested_note": "Rules-faithful default: the linked/multi-power is paid for separately. Set true to reproduce bashcreator.net totals, where nested linked/multi powers are not charged.",
+      "multi_power_rule": "Multi-Power adds +1 (+2 if the added power is from another category); added power cost must be <= host cost excluding the Multi-Power point; powers not used simultaneously.",
+      "range_area_on_native": "Powers whose description already lists Range or Area pay only the range/area size cost; others also pay +1 for the Range or Area enhancement.",
+      "gadget_durability": {
+        "normal": "20 Hits and 10 Soak per level",
+        "fragile": "10 Hits and 5 Soak per level"
+      }
+    }
+  },
+  "advantages": [
+    {
+      "name": "Alter Ego",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A second personality with its own memories/skills; counts as an advantage only if convenient, free if inconvenient.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Appeal",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "+2 multiplier when charming or persuading outside combat.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Celebrity",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Famous and popular; people listen and do favours.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Contacts",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Favours owed around town plus three important contacts.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Dumb Luck",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Once per issue, reroll any dice roll.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Fearless",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Immune to fear and intimidation; +2 dice to intimidate others.",
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Frightening Presence",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "+2 multiplier when intimidating or frightening someone.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Gadgeteer",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Once per issue, invent and build a replacement gadget (2nd: or take Setbacks equal to its value; 1 Hero Point for a one-use gadget).",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Headquarters",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A base with features and powers worth half your Character Points.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "builds_on_points": "ceil(character_points / 2)"
+    },
+    {
+      "name": "Immortality",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Cannot die permanently and doesn't age; Narrator permission required.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Instant Change",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Switch instantly between normal and super identity.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Jack of All Trades",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Defaulting to an untrained skill is only a -1 dice penalty instead of -1 multiplier.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Leadership",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Spend Hero Points on allies at double effect; 5 Team Hero Points per issue; one per team.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Mentor",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A wise mentor who gives advice when visited.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Never Surrender",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Once per issue, shake off one ongoing negative status and restore Hits to 20.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Non-Sentience",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "For pets/animals/machines only: Mind 0 for reasoning, +2 for senses and mental resistance; immune to mind control.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "notes": "Cannot be taken by Heroes."
+    },
+    {
+      "name": "Photographic Memory",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Perfect recall; +2 dice or automatic success when it applies.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Police Powers",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Legal authority to arrest and carry restricted weapons, with legal duties.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Quick-Thinking",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Once per issue, take an interrupt action without a Hero Die.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Resources",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Multi-millionaire with companies and facilities, but in the public eye.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Security Clearance",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Government clearance for top-secret info and contacts, with obligations.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Sidekick/Pet",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A helper built on three-quarters of your Character Points.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "builds_on_points": "ceil(0.75 * character_points)"
+    },
+    {
+      "name": "Super Vehicle",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A vehicle built on your Character Points minus 5; may be taken multiple times.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "builds_on_points": "character_points - 5"
+    },
+    {
+      "name": "Unliving",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Not alive: immune to mind control/suggestion, no food/water/air/sleep, but cannot heal normally.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Versatile",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Once per issue, perform a Power Stunt without a Hero Die.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Custom",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "User-defined advantage.",
+      "source": "bashcreator_custom",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    }
+  ],
+  "disadvantages": [
+    {
+      "name": "Age (Old)",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Over 50; only 80 Hits.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present",
+      "hits": 80
+    },
+    {
+      "name": "Age (Young)",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Under 18; a minor with legal/social limits; 2nd printing: 1 fewer skill slot.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Arch-Enemy",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A powerful villain devoted to your destruction, at least your equal in points.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Destitute",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Very poor, lacking normal comforts.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Duty",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Owe allegiance to someone or an organisation and obey its orders.",
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Freak",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Physically obviously not a normal human.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Hidden Powers",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "You don't know your powers at the start; discover them in play.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "In a Relationship",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A committed partner who adds stress and can be targeted.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Involuntary Change",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Your change into super form is triggered by circumstances you don't control.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Normal",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A normal person (always, or when not transformed); normal form max Brawn and Agility 2.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "On the Run",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Misunderstood hero hunted or vilified by media/police.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present_as 'On the the Run'"
+    },
+    {
+      "name": "Outsider",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Alien to this world or time and not fully adapted.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Physically Challenged",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A physical disability (blind, deaf, paraplegic, etc.); effects agreed with the Narrator.",
+      "source": "core_2nd",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Public ID",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "The public knows your identity.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Rogue's Gallery",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "At least three recurring villain enemies within 5 points of you.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Secret",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "A damaging secret nobody else knows.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Susceptibility",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Usually -3 dice with one stat in certain situations.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Social Stigma",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Face discrimination; persuading outsiders is 10+ harder.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Uncontrollable Powers",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Powers misfire unless a die shows 4-6, and are hard to turn off.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Unskilled",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Half the usual skill slots (round down); defaulting is -2 multiplier.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Ward",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "Care for a normal person whom villains can target.",
+      "source": "core_1st",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    },
+    {
+      "name": "Custom",
+      "cost": 0,
+      "pairing_rule": "Each advantage must be matched by one disadvantage.",
+      "summary": "User-defined disadvantage.",
+      "source": "bashcreator_custom",
+      "missing_from_bashcreator_net": false,
+      "bashcreator_net": "present"
+    }
+  ],
+  "advantages_disadvantages_rules": [
+    "Advantages and disadvantages cost 0 Character Points; each advantage requires one disadvantage.",
+    "Advantages may not conflict with disadvantages (e.g. Destitute with Super Vehicle).",
+    "Optional rule (appendix): buy an advantage for 1 Character Point or gain 1 Character Point per disadvantage, Narrator may limit.",
+    "2nd printing optional rule: Narrator gives 1-3 Hero Points when a disadvantage comes into play.",
+    "2nd printing: players and Narrator may create new advantages/disadvantages together."
+  ],
+  "weaknesses": {
+    "rules": [
+      "Weaknesses are optional; each refunds Character Points.",
+      "More than one weakness is allowed at the Narrator's option; the book says two is possible but not recommended for players.",
+      "No numeric weakness cap is stated in the core book."
+    ],
+    "types": [
+      {
+        "name": "Negating Weakness (Exposure)",
+        "refund": 2,
+        "summary": "Exposed to the source (often within 5 squares): lose all powers and Brawn and Agility drop to 1.",
+        "source": "core_1st"
+      },
+      {
+        "name": "Negating Weakness (Deprivation)",
+        "refund": 2,
+        "summary": "Going 1 day without the source of your powers: lose all powers and Brawn and Agility drop to 1.",
+        "source": "core_1st"
+      },
+      {
+        "name": "Damaging Weakness",
+        "refund": 2,
+        "summary": "Double damage from a specific attack type (before soak).",
+        "source": "core_1st"
+      },
+      {
+        "name": "Vulnerability",
+        "refund": 2,
+        "summary": "Something normally harmless hurts you like fire hurts people; protective powers don't help.",
+        "source": "core_2nd"
+      },
+      {
+        "name": "Devastating Weakness (Damaging)",
+        "refund": 4,
+        "summary": "Triple damage from a specific attack type.",
+        "source": "core_1st"
+      },
+      {
+        "name": "Devastating Weakness (Exposure)",
+        "refund": 4,
+        "summary": "Exposure negates powers and drops Brawn/Agility to 1, and deals x3 damage each page while exposed.",
+        "source": "core_1st"
+      },
+      {
+        "name": "Devastating Weakness (Deprivation)",
+        "refund": 4,
+        "summary": "Deprivation negates powers and drops Brawn/Agility to 1, and deals x3 damage each page while deprived.",
+        "source": "core_1st"
+      }
+    ]
+  },
+  "skills": {
+    "cost": "Skills cost no Character Points; you get slots.",
+    "categories": {
+      "mental": {
+        "stat": "Mind",
+        "slots": "equal to Mind",
+        "skills": {
+          "Commerce": [
+            "Appraisal",
+            "Bargaining",
+            "Finance",
+            "Accounting",
+            "Bureaucracy"
+          ],
+          "Computers": [
+            "Hacking",
+            "Building",
+            "Repairing",
+            "Programming",
+            "Encrypting"
+          ],
+          "Deception": [
+            "Disguise",
+            "Lying",
+            "Jargon",
+            "Detect Deception",
+            "Manipulation"
+          ],
+          "Domestic": [
+            "Cooking",
+            "Sewing",
+            "Cleaning",
+            "Gardening",
+            "Manage"
+          ],
+          "Humanities": [
+            "Art",
+            "Foreign Cultures",
+            "Religion",
+            "Philosophy"
+          ],
+          "Investigation": [
+            "Analysis",
+            "Finding Clues",
+            "Questioning",
+            "Gut"
+          ],
+          "Medicine": [
+            "Diagnosis",
+            "Research",
+            "Paramedic",
+            "First Aid",
+            "Surgery",
+            "Toxicology",
+            "Genetics"
+          ],
+          "Military": [
+            "Gunner",
+            "Command",
+            "Tactics",
+            "Strategy"
+          ],
+          "Occultism": [
+            "Astrology",
+            "Alchemy",
+            "Artifacts",
+            "Rituals",
+            "Monsters",
+            "Legend"
+          ],
+          "Outdoor": [
+            "Tracking",
+            "Direction Sense",
+            "Survival",
+            "Flora & Fauna"
+          ],
+          "Sailing": [
+            "Piloting",
+            "Navigation",
+            "Command",
+            "Tacking",
+            "Gunner"
+          ],
+          "Science": [
+            "Mathematics",
+            "Physics",
+            "Biology",
+            "Chemistry"
+          ],
+          "Security": [
+            "Cracking Safes",
+            "Picking Locks",
+            "Disabling Security Alarms and Cameras",
+            "Surveillance"
+          ],
+          "Social Science": [
+            "Law",
+            "History",
+            "Archeology",
+            "Geography"
+          ],
+          "Streetwise": [
+            "Gut",
+            "Gather Information",
+            "Gambling",
+            "Shortcuts",
+            "Crime"
+          ],
+          "Technology": [
+            "Repair",
+            "Invent",
+            "Jury-Rig",
+            "Modify",
+            "Sabotage"
+          ]
+        }
+      },
+      "physical": {
+        "stat": "Agility",
+        "slots": "equal to Agility",
+        "skills": {
+          "Athletics": [
+            "Running",
+            "Throwing",
+            "Acrobatics",
+            "Climbing",
+            "Swimming"
+          ],
+          "Craftsmanship": [
+            "Carpentry",
+            "Construction",
+            "Metalwork",
+            "Weaponry",
+            "Leatherwork",
+            "Stonework"
+          ],
+          "Drive": [
+            "Steering",
+            "Control",
+            "Tricks",
+            "Acceleration"
+          ],
+          "Escapology": [
+            "Loosen Binds",
+            "Contortion",
+            "Knots",
+            "Improvising"
+          ],
+          "Perform": [
+            "Play Instrument",
+            "Dance",
+            "Juggling",
+            "Singing",
+            "Acting"
+          ],
+          "Pilot": [
+            "Evasion",
+            "Pursuit",
+            "Tricks",
+            "Control"
+          ],
+          "Ride": [
+            "Gallop",
+            "Jump",
+            "Tricks",
+            "Control"
+          ],
+          "Stealth": [
+            "Hiding",
+            "Shadowing",
+            "Prowling (1st printing: Moving Silently)",
+            "Evading Security Cameras and Alarms",
+            "Palming & Planting items"
+          ]
+        }
+      }
+    },
+    "slot_rules": [
+      "Each skill taken uses 1 slot and normally gets one Specialty.",
+      "Each extra slot in the same skill either raises its multiplier by 1 or adds another Specialty (chosen at creation).",
+      "Skillful: +2 slots per level, assignable to mental or physical skills (2nd printing wording).",
+      "Age (Young): 1 fewer slot (mental or physical, player's choice) (2nd printing).",
+      "Unskilled: half the usual slots (round down); cannot take Skillful or Jack of All Trades.",
+      "Perform: you know two talents, one being the specialty; each extra slot adds two talents.",
+      "Pilot may use Mind instead of Agility but still uses a physical slot."
+    ],
+    "multiplier_formula": "multiplier = base stat (Agility for physical, Mind for mental) + (slots invested - specialties chosen)",
+    "defaulting": "Using an untrained skill: stat -1 multiplier, no specialty; Unskilled makes it -2; Jack of All Trades makes it a -1 dice penalty instead.",
+    "languages": "Speak Mind languages (native included); Humanities doubles that; Humanities/Foreign Cultures triples it.",
+    "combat_skills": "No combat skills; all heroes can fight."
+  },
+  "hero_points_setbacks": {
+    "leftover_points": "Unspent Character Points become Hero Points.",
+    "overspent_points": "Points spent beyond the allowance become Setbacks.",
+    "hero_die": "5 Hero Points = 1 Hero Die."
+  },
+  "mental_malfunction": "Every hero has a Mental Malfunction (a personality quirk/drive); free text, no point cost.",
+  "validation_rules": [
+    {
+      "id": "stat_range",
+      "rule": "Each stat is an integer 0-5."
+    },
+    {
+      "id": "stat_cost",
+      "rule": "Stats cost 2 points per stat level."
+    },
+    {
+      "id": "normal_disadvantage",
+      "rule": "Normal: in normal form Brawn and Agility cannot exceed 2."
+    },
+    {
+      "id": "power_levels",
+      "rule": "Power level must be within the power's allowed levels."
+    },
+    {
+      "id": "limitation_once",
+      "rule": "Only one limitation reduces a power's cost (by 1, or 2 for a custom limitation if allowed)."
+    },
+    {
+      "id": "min_power_cost",
+      "rule": "A power costs at least 1 point after limitations (book rule)."
+    },
+    {
+      "id": "linked_two",
+      "rule": "A Linked power links exactly one other power (2nd printing)."
+    },
+    {
+      "id": "linked_value",
+      "rule": "Linked/Multi-Power target cost (excluding Linked/Multi-Power) <= host cost excluding Linked/Multi-Power."
+    },
+    {
+      "id": "copycat_cap",
+      "rule": "Copycat may be up to double the campaign power cap."
+    },
+    {
+      "id": "teleport_cap",
+      "rule": "Teleportation above level 5 is Narrator-limited."
+    },
+    {
+      "id": "adv_disadv_balance",
+      "rule": "Number of advantages must equal number of disadvantages (standard rule)."
+    },
+    {
+      "id": "total_points",
+      "rule": "total = stat points + power points - weakness refunds; difference from campaign points becomes Hero Points or Setbacks."
+    },
+    {
+      "id": "skill_slots",
+      "rule": "Mental slots = Mind (+Skillful extras); physical slots = Agility (+Skillful extras); halve each (round down) if Unskilled; -1 if Age (Young)."
+    },
+    {
+      "id": "weakness_count",
+      "rule": "Multiple weaknesses only with Narrator approval."
+    },
+    {
+      "id": "heightened_once_per_stat",
+      "rule": "Heightened up to 3 times, once per stat."
+    }
+  ],
+  "sample_characters": [
+    {
+      "name": "Night Heron",
+      "concept": "Original street-level gadget vigilante (test character).",
+      "power_level": "Street Level",
+      "campaign_points": 25,
+      "stats": {
+        "Brawn": 2,
+        "Agility": 3,
+        "Mind": 2
+      },
+      "powers": [
+        {
+          "name": "Special Attack",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [
+            {
+              "name": "Range (Close)",
+              "cost": 1
+            }
+          ],
+          "limitations": [
+            {
+              "name": "Gadget (Easily Taken)",
+              "reduction": 1
+            }
+          ],
+          "note": "Throwing blades",
+          "cost": 2
+        },
+        {
+          "name": "Swinging",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [
+            {
+              "name": "Gadget (Easily Taken)",
+              "reduction": 1
+            }
+          ],
+          "cost": 1
+        },
+        {
+          "name": "Deflect",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [
+            {
+              "name": "Gadget (Easily Taken)",
+              "reduction": 1
+            }
+          ],
+          "note": "Buckler",
+          "cost": 1
+        },
+        {
+          "name": "Keen Senses",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 1
+        },
+        {
+          "name": "Danger Sense",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Martial Arts Mastery",
+          "level": 2,
+          "base_cost": 2,
+          "styles": [
+            "Fast",
+            "Defensive",
+            "Tricky"
+          ],
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Gliding",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [
+            {
+              "name": "Gadget (Easily Taken)",
+              "reduction": 1
+            }
+          ],
+          "note": "Cape glider",
+          "cost": 1
+        }
+      ],
+      "weaknesses": [],
+      "skills": {
+        "mental": [
+          {
+            "skill": "Investigation",
+            "slots": 1,
+            "specialties": [
+              "Finding Clues"
+            ]
+          },
+          {
+            "skill": "Streetwise",
+            "slots": 1,
+            "specialties": [
+              "Gather Information"
+            ]
+          }
+        ],
+        "physical": [
+          {
+            "skill": "Athletics",
+            "slots": 2,
+            "specialties": [
+              "Acrobatics"
+            ]
+          },
+          {
+            "skill": "Stealth",
+            "slots": 1,
+            "specialties": [
+              "Hiding"
+            ]
+          }
+        ]
+      },
+      "advantages": [
+        "Contacts",
+        "Dumb Luck"
+      ],
+      "disadvantages": [
+        "Public ID",
+        "Ward"
+      ],
+      "expected": {
+        "stat_points": 14,
+        "power_points": 10,
+        "weakness_refund": 0,
+        "total_points": 24,
+        "hero_points": 1,
+        "setbacks": 0,
+        "advantages_count": 2,
+        "disadvantages_count": 2,
+        "derived_base": {
+          "priority": 3,
+          "defence": 3,
+          "mental_defence": 2,
+          "soak": 2,
+          "hits": 100
+        },
+        "derived_with_powers": {
+          "priority": 6,
+          "defence": 6,
+          "mental_defence": 2,
+          "soak": 2,
+          "hits": 100
+        },
+        "movement": {
+          "lift": "400 lbs",
+          "run": 9,
+          "jump": 4,
+          "climb": 2,
+          "swim": 2,
+          "fly": 0
+        }
+      }
+    },
+    {
+      "name": "Bulwark",
+      "concept": "Original world-class armored brick (test character).",
+      "power_level": "World Class",
+      "campaign_points": 40,
+      "stats": {
+        "Brawn": 4,
+        "Agility": 2,
+        "Mind": 2
+      },
+      "powers": [
+        {
+          "name": "Armor",
+          "level": 3,
+          "base_cost": 3,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 3
+        },
+        {
+          "name": "Super Jump",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 1
+        },
+        {
+          "name": "Immunity",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Special Attack",
+          "level": 4,
+          "base_cost": 4,
+          "enhancements": [
+            {
+              "name": "Area (Burst)",
+              "size": "Medium (5x5)",
+              "cost": 2
+            }
+          ],
+          "limitations": [
+            {
+              "name": "Tiring",
+              "reduction": 1
+            }
+          ],
+          "note": "Ground slam",
+          "cost": 5
+        },
+        {
+          "name": "Boost",
+          "level": 3,
+          "base_cost": 3,
+          "stat": "Brawn",
+          "enhancements": [],
+          "limitations": [
+            {
+              "name": "Gradual",
+              "reduction": 1
+            }
+          ],
+          "cost": 2
+        },
+        {
+          "name": "Resistance",
+          "level": 3,
+          "base_cost": 3,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 3
+        },
+        {
+          "name": "Force Field",
+          "level": 3,
+          "base_cost": 3,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 3
+        },
+        {
+          "name": "Mind Shield",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 1
+        },
+        {
+          "name": "Skillful",
+          "level": 1,
+          "base_cost": 1,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 1
+        },
+        {
+          "name": "Heightened",
+          "level": 1,
+          "base_cost": 1,
+          "stat": "Brawn",
+          "enhancements": [],
+          "limitations": [],
+          "cost": 1
+        }
+      ],
+      "weaknesses": [
+        {
+          "name": "Damaging Weakness",
+          "refund": 2,
+          "source_detail": "electricity"
+        }
+      ],
+      "skills": {
+        "mental": [
+          {
+            "skill": "Technology",
+            "slots": 3,
+            "specialties": [
+              "Repair"
+            ]
+          }
+        ],
+        "physical": [
+          {
+            "skill": "Athletics",
+            "slots": 2,
+            "specialties": [
+              "Throwing"
+            ]
+          },
+          {
+            "skill": "Drive",
+            "slots": 1,
+            "specialties": [
+              "Control"
+            ]
+          }
+        ]
+      },
+      "extra_slots_from_skillful": 2,
+      "extra_slots_assignment": "Skillful adds 2 slots: Technology gets +1 multiplier, Athletics gets +1 multiplier",
+      "advantages": [
+        "Headquarters",
+        "Never Surrender"
+      ],
+      "disadvantages": [
+        "Freak",
+        "Rogue's Gallery"
+      ],
+      "expected": {
+        "stat_points": 16,
+        "power_points": 22,
+        "weakness_refund": 2,
+        "total_points": 36,
+        "hero_points": 4,
+        "setbacks": 0,
+        "advantages_count": 2,
+        "disadvantages_count": 2,
+        "derived_base": {
+          "priority": 2,
+          "defence": 2,
+          "mental_defence": 2,
+          "soak": 4,
+          "hits": 100
+        },
+        "derived_with_powers": {
+          "priority": 2,
+          "defence": 2,
+          "mental_defence": 4,
+          "soak": 7,
+          "hits": 100
+        },
+        "movement": {
+          "lift": "150 tons",
+          "run": 6,
+          "jump": 160,
+          "climb": 4,
+          "swim": 4,
+          "fly": 0
+        }
+      }
+    },
+    {
+      "name": "Lumen",
+      "concept": "Original cosmic light-bender (test character).",
+      "power_level": "Cosmic",
+      "campaign_points": 60,
+      "stats": {
+        "Brawn": 3,
+        "Agility": 4,
+        "Mind": 5
+      },
+      "powers": [
+        {
+          "name": "Flight",
+          "level": 5,
+          "base_cost": 5,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 5
+        },
+        {
+          "name": "Special Attack",
+          "level": 5,
+          "base_cost": 5,
+          "enhancements": [
+            {
+              "name": "Range (Long)",
+              "cost": 3
+            },
+            {
+              "name": "Extra Effect",
+              "cost": 1
+            }
+          ],
+          "limitations": [],
+          "note": "Light beams",
+          "cost": 9
+        },
+        {
+          "name": "Force Field",
+          "level": 4,
+          "base_cost": 4,
+          "enhancements": [
+            {
+              "name": "Area (Burst)",
+              "size": "Medium (5x5)",
+              "cost": 2
+            }
+          ],
+          "limitations": [],
+          "cost": 6
+        },
+        {
+          "name": "Illusion",
+          "level": 4,
+          "base_cost": 4,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 4
+        },
+        {
+          "name": "Telepath",
+          "level": 3,
+          "base_cost": 3,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 3
+        },
+        {
+          "name": "Mind Shield",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Danger Sense",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Super Senses",
+          "level": 2,
+          "base_cost": 2,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 2
+        },
+        {
+          "name": "Immunity",
+          "level": 3,
+          "base_cost": 3,
+          "enhancements": [],
+          "limitations": [],
+          "cost": 3
+        }
+      ],
+      "weaknesses": [
+        {
+          "name": "Devastating Weakness (Exposure)",
+          "refund": 4,
+          "source_detail": "darkness"
+        }
+      ],
+      "skills": {
+        "mental": [
+          {
+            "skill": "Science",
+            "slots": 2,
+            "specialties": [
+              "Physics"
+            ]
+          },
+          {
+            "skill": "Occultism",
+            "slots": 1,
+            "specialties": [
+              "Legend"
+            ]
+          },
+          {
+            "skill": "Humanities",
+            "slots": 2,
+            "specialties": [
+              "Foreign Cultures",
+              "Philosophy"
+            ]
+          }
+        ],
+        "physical": [
+          {
+            "skill": "Pilot",
+            "slots": 2,
+            "specialties": [
+              "Evasion"
+            ]
+          },
+          {
+            "skill": "Athletics",
+            "slots": 2,
+            "specialties": [
+              "Acrobatics"
+            ]
+          }
+        ]
+      },
+      "advantages": [
+        "Immortality",
+        "Versatile",
+        "Fearless"
+      ],
+      "disadvantages": [
+        "Outsider",
+        "Duty",
+        "Secret"
+      ],
+      "expected": {
+        "stat_points": 24,
+        "power_points": 36,
+        "weakness_refund": 4,
+        "total_points": 56,
+        "hero_points": 4,
+        "setbacks": 0,
+        "advantages_count": 3,
+        "disadvantages_count": 3,
+        "derived_base": {
+          "priority": 4,
+          "defence": 4,
+          "mental_defence": 5,
+          "soak": 3,
+          "hits": 100
+        },
+        "derived_with_powers": {
+          "priority": 6,
+          "defence": 6,
+          "mental_defence": 9,
+          "soak": 3,
+          "hits": 100
+        },
+        "movement": {
+          "lift": "5 tons",
+          "run": 12,
+          "jump": 9,
+          "climb": 3,
+          "swim": 3,
+          "fly": 25
+        }
+      }
+    }
+  ],
+  "missing_from_bashcreator_net": {
+    "note": "Checked against bashcreator.net's public JS bundles on 2026-12-17. bashcreator.net already includes the 2nd-printing core additions and an Awesome Powers #1 toggle, so the gaps are mostly Awesome Powers vols 2-10 and Tremendous Traits.",
+    "second_printing_updates_present_on_bashcreator": [
+      "Bouncing (3)",
+      "Heightened (1)",
+      "Changeling (2)",
+      "Super Jump reduced to 1",
+      "Super Senses 1-5",
+      "Illusion up to 5",
+      "Mind Blast alternate",
+      "Cone areas",
+      "Gadget (Weakness)",
+      "Second Nature (Non-Tiring / Non-Concentration)",
+      "Fearless advantage",
+      "Duty and Physically Challenged disadvantages",
+      "Vulnerability weakness",
+      "Age (Young) skill slot"
+    ],
+    "second_printing_items_not_confirmed_on_bashcreator": [
+      "Level-1 powers sharing a limitation (cost rule)",
+      "'Only two powers may be Linked' rule"
+    ],
+    "bashcreator_discrepancies_vs_core": [
+      "Danger Sense costs 3 on bashcreator.net vs 2 in the core book",
+      "Nested Linked/Multi-Power powers are not charged on bashcreator.net"
+    ],
+    "awesome_powers_1_on_bashcreator_toggle": [
+      "Absorption (4)",
+      "Imbue (1-5)",
+      "Trample (3)"
+    ],
+    "awesome_powers_later_volumes_not_on_bashcreator": {
+      "volumes": [
+        "Vol 2 Mechanical",
+        "Vol 3 Spatial",
+        "Vol 4 Force & Gravity",
+        "Vol 5 Mental",
+        "Vol 6 Tech",
+        "Vol 7 Fortune",
+        "Vol 8 Inner Strength & Intense Training",
+        "Vol 9 Hyper Speed & Time",
+        "Vol 10 Light & Darkness"
+      ],
+      "content_types": [
+        "Power Suites and pre-built suite powers",
+        "Bundles",
+        "Random power/suite generation tables",
+        "New enhancements and limitations",
+        "Some new advantages and disadvantages (e.g. AP7 Right Place: Right Time, Bad Luck Rubs Off; AP8 Ascetic Discipline, Healing Trance; AP9 From the Future, Time Machine, Unsustainable Powers)"
+      ],
+      "enhancements_from_AP6_compiled_list": [
+        "Affects Area",
+        "Affects Range",
+        "Target Exclusion",
+        "Variable 2-5",
+        "After-Effect",
+        "Automatic",
+        "Bypass",
+        "Esoteric Training",
+        "Unseen",
+        "Lethargic",
+        "Movable",
+        "Opaque",
+        "Overdrive",
+        "Reach",
+        "Regenerative",
+        "Reversible",
+        "Target Only",
+        "Unbreakable",
+        "Vampiric",
+        "Adjustable",
+        "Greater Nullification",
+        "Lockout",
+        "Friend From Foe",
+        "Original",
+        "Staggering",
+        "Extended Range",
+        "Programmed Response",
+        "Psychic Deflection",
+        "Reusable",
+        "Very Fine Manipulation",
+        "Cornering",
+        "Doubles",
+        "Repeat Use",
+        "Secondary Power",
+        "Graceful",
+        "Inaudible",
+        "Reinforceable",
+        "Ghost Strike",
+        "Delay",
+        "Lightning Reflex",
+        "Remote Use",
+        "Tactical Shunt"
+      ],
+      "limitations_from_AP6_compiled_list": [
+        "Avoidable",
+        "Permeable",
+        "Side Effect",
+        "Reciprocal",
+        "Secondary Limitations",
+        "Addicting",
+        "Clumsy",
+        "Distracting",
+        "Retrieval Required",
+        "Skill Check",
+        "Weakening",
+        "Diminished X",
+        "Disruption",
+        "Gadget [Frailty]",
+        "Holes",
+        "Maximum Altitude",
+        "No Effect vs. X",
+        "Partial Effect",
+        "Tethered",
+        "Awkward",
+        "Limited Duration",
+        "Poor Manipulation",
+        "Recoil",
+        "Warm-Up",
+        "All or Nothing",
+        "Backlash",
+        "Fluke",
+        "Inaccuracy",
+        "Silenced"
+      ]
+    },
+    "tremendous_traits": "Not available locally or on Drive; contents unverified. Reported (secondary sources) to add 100+ advantages, disadvantages, enhancements, limitations and relic/HQ/vehicle options."
+  }
+}

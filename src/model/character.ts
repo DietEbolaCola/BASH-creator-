@@ -1,0 +1,153 @@
+import { defaultLevel } from "../rules/levels";
+import type { Ruleset, StatName } from "../rules/types";
+
+export type EnhancementPick = {
+  name: string;
+  size?: string;
+  duration?: string;
+  extraTargets?: number;
+  /** Custom enhancement, 1–5. */
+  points?: number;
+  note?: string;
+};
+
+export type LimitationPick = {
+  name: string;
+  /** Custom limitation, 1 or 2. */
+  reduction?: number;
+  note?: string;
+};
+
+export type NestMode = "linked" | "multi-same" | "multi-different" | "multi-suite";
+
+export type PowerInstance = {
+  id: string;
+  name: string;
+  level: number;
+  note: string;
+  stat: StatName | "";
+  styles: string[];
+  toHit: number | null;
+  damage: number | null;
+  enhancements: EnhancementPick[];
+  limitations: LimitationPick[];
+  nested: { mode: NestMode; power: PowerInstance } | null;
+  sharesLimitationWith: string | null;
+};
+
+export type SkillPick = {
+  skill: string;
+  slots: number;
+  specialties: string[];
+};
+
+export type Character = {
+  id: string;
+  formatVersion: 1;
+  name: string;
+  concept: string;
+  identity: string;
+  mentalMalfunction: string;
+  notes: string;
+  /** Portrait URL from an import. Stored only. The app never requests it. */
+  imageUrl: string;
+  powerLevelName: string;
+  campaignPoints: number;
+  stats: Record<StatName, number>;
+  /** Present when the Normal disadvantage needs a civilian stat line. */
+  normalStats: Record<StatName, number> | null;
+  powers: PowerInstance[];
+  weaknesses: { id: string; name: string; sourceDetail: string }[];
+  advantages: { id: string; name: string; note: string }[];
+  disadvantages: { id: string; name: string; note: string }[];
+  skills: { mental: SkillPick[]; physical: SkillPick[] };
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const STEPS = [
+  { id: "concept", label: "Concept" },
+  { id: "stats", label: "Stats" },
+  { id: "powers", label: "Powers" },
+  { id: "advantages", label: "Advantages" },
+  { id: "disadvantages", label: "Disadvantages" },
+  { id: "weaknesses", label: "Weaknesses" },
+  { id: "skills", label: "Skills" },
+  { id: "review", label: "Review" },
+] as const;
+
+export type StepId = (typeof STEPS)[number]["id"];
+
+export function uid(): string {
+  return crypto.randomUUID();
+}
+
+export function now(): string {
+  return new Date().toISOString();
+}
+
+export function blankPower(name: string, level: number): PowerInstance {
+  return {
+    id: uid(),
+    name,
+    level,
+    note: "",
+    stat: "",
+    styles: [],
+    toHit: null,
+    damage: null,
+    enhancements: [],
+    limitations: [],
+    nested: null,
+    sharesLimitationWith: null,
+  };
+}
+
+export function createCharacter(rules: Ruleset): Character {
+  const level = rules.powerLevels.find((row) => row.name === "Street Level") ?? rules.powerLevels[0];
+  const stamp = now();
+  return {
+    id: uid(),
+    formatVersion: 1,
+    name: "",
+    concept: "",
+    identity: "",
+    mentalMalfunction: "",
+    notes: "",
+    imageUrl: "",
+    powerLevelName: level?.name ?? "Street Level",
+    campaignPoints: level?.characterPoints ?? 25,
+    stats: { Brawn: 0, Agility: 0, Mind: 0 },
+    normalStats: null,
+    powers: [],
+    weaknesses: [],
+    advantages: [],
+    disadvantages: [],
+    skills: { mental: [], physical: [] },
+    createdAt: stamp,
+    updatedAt: stamp,
+  };
+}
+
+export function touch(character: Character): Character {
+  return { ...character, updatedAt: now() };
+}
+
+export function startingLevel(rules: Ruleset, powerName: string): number {
+  const def = rules.powerByName.get(powerName);
+  return def ? defaultLevel(def.levels) : 1;
+}
+
+export const STAT_NAMES: StatName[] = ["Brawn", "Agility", "Mind"];
+
+export function needsStatChoice(name: string): boolean {
+  return name === "Heightened" || name === "Boost" || name === "Weaken";
+}
+
+export function slug(value: string): string {
+  const cleaned = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return cleaned || "character";
+}

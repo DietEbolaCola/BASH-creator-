@@ -1,0 +1,28 @@
+# Changelog
+
+## Unreleased
+
+- Vite's base path follows `VITE_BASE_PATH`, so the GitHub Pages build lives under `/BASH-creator-/`.
+- The web password gate is off unless `VITE_PASSWORD_GATE=true`. The Android app never shows it.
+- The importer test uses a synthetic bashcreator.net export.
+
+## 0.1.2
+
+- The hosted web app asks for the group password once. The server checks it. The phone remembers the unlock, and the sheet then works offline.
+- The Android app does not show the password screen and still has no INTERNET permission.
+
+## 0.1.1
+
+- Same app as a Safari home-screen app. A service worker precaches the page, fonts, and rules so the second open works with no network. The Android app does not register that worker.
+- Web app manifest, Apple touch icon, and safe-area padding for a notched iPhone in standalone mode.
+- On the sheet, Share uses the phone share sheet when the browser offers it. Print opens the system print dialog.
+- Import reads a bashcreator.net export pasted as text or chosen as a .json or .txt file, and still reads this app's own JSON. Custom point budgets, custom enhancements, and custom limitations keep their cost and note. Portrait URLs are stored and never downloaded.
+
+## 0.1.0
+
+- Offline character creator for BASH! Ultimate Edition: wizard, live point total, and a readable sheet.
+- Rules engine reads the bundled core file (86 powers, advantages, disadvantages, weaknesses, skills) and does not call the network.
+- House-rule defaults: nested Linked and Multi-Power powers are free, Danger Sense costs 3, every power costs at least 1 after limitations, Awesome Powers #1 is on. Each is a Settings toggle. A core book preset restores the verified sample totals.
+- Sample heroes Night Heron (24), Bulwark (36), and Lumen (56) are unit tests under the core book preset.
+- Characters save on the device (IndexedDB, with localStorage if IndexedDB is missing). Export and import JSON. Share the sheet as plain text or PDF.
+- Android debug APK, sideload install. The package does not request INTERNET.

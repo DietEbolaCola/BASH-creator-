@@ -1,0 +1,64 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Refuse runtime network calls
+        run: |
+          hits="$(grep -RInE 'fetch\(|XMLHttpRequest|new WebSocket' src --include='*.ts' --include='*.tsx' || true)"
+          extra="$(printf '%s\n' "$hits" | grep -vE '^src/auth/unlock.ts:|^src/auth/networkBoundary.test.ts:' || true)"
+          if [[ -n "${extra//[[:space:]]/}" ]]; then
+            printf '%s\n' "$extra"
+            echo "runtime network call in src" >&2
+            exit 1
+          fi
+      - run: npm run build
+
+  apk:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${RUNNER_TEMP}/android-sdk"
+          mkdir -p "${SDK}/cmdline-tools"
+          curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+          mv /tmp/cmdtools/cmdline-tools "${SDK}/cmdline-tools/latest"
+          yes | "${SDK}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${SDK}" --licenses >/dev/null || true
+          "${SDK}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${SDK}" "platforms;android-37.0" "build-tools;37.0.0"
+          if [[ -d "${SDK}/platforms/android-37.0" && ! -e "${SDK}/platforms/android-37" ]]; then
+            ln -s android-37.0 "${SDK}/platforms/android-37"
+          fi
+          echo "ANDROID_HOME=${SDK}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK}" >> "${GITHUB_ENV}"
+      - run: npm ci
+      - run: bash scripts/build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bash-creator-v0.1.2
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
