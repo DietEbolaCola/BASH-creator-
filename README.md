@@ -1,1 +1,99 @@
+# BASH Creator
 
+A phone-first character creator for **BASH! Ultimate Edition**, for one table. The Android APK stays off the Play Store. The GitHub Pages copy is a static site at `https://dietebolacola.github.io/BASH-creator-/`. That static host has no password server, so the password gate stays off unless a build sets `VITE_PASSWORD_GATE=true`.
+
+The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases. The point math is in `src/engine/evaluate.ts` and covered by unit tests. The shape of the file and of a saved character is in [`src/rules/SCHEMA.md`](src/rules/SCHEMA.md).
+
+## What you can do
+
+- Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, and review.
+- Watch the point total. Leftover points are Hero Points. Spending past the campaign budget is Setbacks, not a blocked save.
+- Keep several characters on the phone. Duplicate, rename, delete.
+- Export JSON, plain text, or a PDF. Import a BASH Creator file, or paste the raw JSON from bashcreator.net (or choose a `.json` / `.txt` file). A portrait URL in that export is kept as text and is not downloaded.
+- Switch dark and light. Dark is the default.
+
+Nothing in the app copies bashcreator.net's code. A portrait URL from that site is stored as text and is not downloaded.
+
+## House rules
+
+Settings starts on the table defaults:
+
+1. Powers nested in Linked or Multi-Power are free.
+2. Danger Sense costs 3.
+3. Every power costs at least 1 point after limitations.
+4. Awesome Powers #1 (Absorption, Imbue, Trample) is available.
+
+**Core book preset** charges nested powers, prices Danger Sense at 2, keeps the 1-point floor, and hides Awesome Powers #1. The three sample characters match the checked totals only under that preset. With the table defaults, Danger Sense adds one point to Night Heron and Lumen.
+
+The rules file itself records nested powers as charged (`linked_nested_powers_free: false`). The app default overrides that.
+
+## Sideload the APK
+
+The debug APK is signed with the Android debug keystore on the machine that built it. That keystore is not in git. A later build on another machine has a different signature, so Android will refuse an upgrade until you uninstall the old copy.
+
+On the phone:
+
+1. Copy `bash-creator-v0.1.2.apk` onto the device (USB, or a file you already have). The app does not download it.
+2. Open the APK from the file manager.
+3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
+4. Confirm the install. The app asks for no network permission.
+
+From a computer with `adb`:
+
+```sh
+adb install -r bash-creator-v0.1.2.apk
+```
+
+## Rebuild
+
+You need Node.js 24 (the Capacitor CLI refuses older Node), JDK 21, and an Android SDK with platform 37 and build-tools 37.
+
+```sh
+npm ci
+bash scripts/build-apk.sh
+```
+
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call that check. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.2.apk` and `bash-creator-pwa-v0.1.2.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+
+`ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
+
+GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same checks and uploads the debug APK. It does not publish anywhere.
+
+## Tests
+
+```sh
+npm test
+```
+
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation.
+
+## Known limits
+
+- A bashcreator.net export can be pasted or opened as a `.json` or `.txt` file. Portrait URLs are stored as text and are not downloaded.
+- Growing's "half your body weight, if higher" lift is not applied. The character has no body weight.
+- Cosmic opens at 60. The campaign total is an editable number, including above 60.
+- Mystery Men (20) is included because it is in the rules file.
+- Duplicate Armor, Deflect, Flight, and the other derived powers use the higher level only.
+- The debug signature changes if you build on another machine. Upgrade then means uninstalling first, or building with a keystore you keep yourself.
+
+## iPhone: Add to Home Screen
+
+The Android APK and the iPhone home-screen app are the same code. Characters do not sync between them. Move a character with Export JSON and Import JSON.
+
+GitHub Pages serves the project under `/BASH-creator-/`. The Pages workflow builds with `VITE_BASE_PATH=/BASH-creator-/` and `VITE_PASSWORD_GATE=false`. Local builds and the Android app use `/`. A host that can run the unlock server may set `VITE_PASSWORD_GATE=true` and `BASH_CREATOR_PASSWORD`. The Android app never shows that gate.
+
+On the iPhone:
+
+1. Open `https://dietebolacola.github.io/BASH-creator-/` in Safari. The first visit has to be online so Safari can store the app.
+2. Tap Share, then Add to Home Screen, then Add. The icon name is BASH Creator.
+3. Open it from the home screen. After that first online load, the sheet runs with no network.
+
+Chrome on iPhone cannot install this. Use Safari. iOS 16.4 or newer keeps the saved app reliably. Older iOS could drop the cache after a week of not opening it. Clearing Safari website data for that address deletes the characters, so export JSON when you care about a copy.
+
+The status bar is the dark standalone style. Light mode still switches the page. The clock can stay light-colored over the cream background.
+
+Share text, Export PDF, and Export JSON use the iOS share sheet when Safari allows a file. Print opens the system print panel, and that panel can save a PDF.
+
+## Offline
+
+Fonts, the rules file, and the UI are bundled. The character sheet does not call a server. The optional password check is the one network call, and it is off for GitHub Pages and for the Android app. The Android manifest does not request `INTERNET`, and the Android app does not register the service worker. Safari does: `sw.js` precaches the built files, including the rules, under the same base path as the page. Characters stay in IndexedDB (or localStorage). Uninstalling the app, or removing the home-screen icon and its data, deletes them.

@@ -1,0 +1,138 @@
+{
+  "playerName": "Table",
+  "name": "Sample Psion",
+  "realName": "Alex Reed",
+  "description": "A practice psychic used to check the importer.",
+  "mm": "Startles at sudden noise",
+  "image": "https://example.com/sample-psion.png",
+  "ft": "Equipment:\nNotebook\nSpare gloves.",
+  "useCust": true,
+  "useAP1": true,
+  "isPublic": false,
+  "pointAllowance": "30",
+  "brawn": 2,
+  "agility": 4,
+  "mind": 5,
+  "hits": 100,
+  "powerInstances": [
+    {
+      "nameAndLevel": "Attack Weak Point 2",
+      "note": "A precise strike at a gap in the defense.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Teleportation 3",
+      "note": "A short hop to a place already seen.",
+      "active": true,
+      "enhancements": [{ "name": "Affects Others", "pointCost": 1 }],
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Force Field 2",
+      "note": "A thin shell that turns a blow aside.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Danger Sense 3",
+      "note": "A warning just before the hit lands.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Mind Spikes (Mind Blast) 5",
+      "note": "A sharp mental jolt.",
+      "active": true,
+      "enhancements": [
+        { "name": "Second Nature (Non-Concentration)", "pointCost": 1 },
+        { "name": "Extra Effect", "note": "When making eye contact.", "pointCost": 1 }
+      ],
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Mind Shield 3",
+      "note": "A quiet wall around the mind.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Special Attack (Ranged) [0 to Damage, 5 to Hit] 5",
+      "coolName": "Practice Bolt",
+      "note": "A focused shot used to check the to-hit split.",
+      "active": true,
+      "enhancements": [
+        { "name": "Custom", "note": "Adds a bonus when the character takes a moment to aim.", "pointCost": 2 },
+        { "name": "Area (Medium Line)", "pointCost": 2 }
+      ],
+      "limitations": [
+        { "name": "Situational", "note": "Must be used with a small metal object.", "pointCost": 1 },
+        { "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }
+      ]
+    },
+    {
+      "nameAndLevel": "Deflect 3",
+      "note": "Turns a shot aside.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Telekinesis 2",
+      "note": "Moves a light object without touching it.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    {
+      "nameAndLevel": "Telepath 3",
+      "note": "Hears a surface thought.",
+      "active": true,
+      "limitations": [{ "name": "Custom", "note": "Not usable while standing in running water.", "pointCost": 2 }]
+    },
+    { "nameAndLevel": "Skillful 4", "active": true },
+    { "nameAndLevel": "Suggestion 1", "active": true }
+  ],
+  "mentalSkills": [
+    { "name": "Computers", "slots": 4, "specs": ["Hacking"] },
+    { "name": "Deception", "slots": 5, "specs": ["Detect Deception", "Disguise", "Lying"] },
+    { "name": "Occultism", "slots": 1, "specs": ["Legend"] },
+    { "name": "Security", "slots": 1, "specs": ["Disabling Security Alarms & Cameras"] }
+  ],
+  "physicalSkills": [
+    { "name": "Escapology", "slots": 1, "specs": ["Improvising"] },
+    { "name": "Perform", "slots": 1, "specs": ["Acting"] },
+    { "name": "Pilot", "slots": 1, "specs": ["Evasion"] },
+    { "name": "Stealth", "slots": 1, "specs": ["Palming & Planting Items"] }
+  ],
+  "weaknesses": [
+    { "name": "Vulnerability", "pointCost": 2, "description": "Takes extra damage from [sample resin]." },
+    {
+      "name": "Devastating Weakness (Exposure)",
+      "pointCost": 4,
+      "description": "When exposed to [sample gas], lose all powers and take triple damage."
+    },
+    {
+      "name": "Devastating Weakness (Deprivation)",
+      "pointCost": 4,
+      "description": "When deprived of [sample dose], lose all powers and take triple damage."
+    },
+    { "name": "Devastating Weakness (Damaging)", "pointCost": 4, "description": "Triple damage from [cold]." }
+  ],
+  "advantages": [
+    { "name": "Appeal", "description": "Easy to like in a conversation." },
+    { "name": "Dumb Luck", "description": "Once per issue, reroll one dice roll." },
+    { "name": "Never Surrender", "description": "Once per issue, shake off one bad status." },
+    { "name": "Quick-Thinking", "description": "Once per issue, act out of turn." },
+    { "name": "Security Clearance", "description": "Has a contact who can open a locked door." },
+    { "name": "Versatile", "description": "Once per issue, try a power stunt." },
+    { "name": "Alter Ego", "description": "Keeps a second identity for ordinary errands." }
+  ],
+  "disadvantages": [
+    { "name": "Arch-Enemy", "description": "Someone of similar strength wants them stopped." },
+    { "name": "Duty", "description": "Owes regular service to a local group." },
+    { "name": "In a Relationship", "description": "A partner who complicates the quiet life." },
+    { "name": "Physically Challenged", "description": "A lasting injury that slows some tasks." },
+    { "name": "Social Stigma", "description": "Belongs to a group that draws suspicion." },
+    { "name": "Secret", "description": "A fact that must stay hidden." },
+    { "name": "Rogue's Gallery", "description": "Three lesser rivals keep showing up." }
+  ]
+}
