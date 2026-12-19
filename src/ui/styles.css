@@ -275,18 +275,89 @@ textarea { min-height: 96px; resize: vertical; }
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.stat-grid div, .move-grid div {
+.stat-grid > *, .move-grid > * {
   background: var(--bg);
   border-radius: 12px;
   padding: 10px;
   border: 1px solid var(--line);
+  text-align: left;
 }
-.stat-grid b, .move-grid b {
+.stat-grid b, .move-grid b, .roll-tile b {
   font-family: var(--display);
   font-size: 28px;
   font-weight: 600;
   display: block;
 }
+.roll-tile, .roll-row, .roll-chip {
+  min-height: 48px;
+  width: 100%;
+  color: inherit;
+}
+.roll-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 88px;
+}
+.roll-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 10px 12px;
+  text-align: left;
+}
+.roll-chip {
+  flex: 1;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 12px;
+}
+.tap-cue {
+  margin-left: auto;
+  color: var(--brass);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roll-total {
+  font-family: var(--display);
+  font-size: 56px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.equation { font-variant-numeric: tabular-nums; }
+.dice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.die {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.die.exploded {
+  border-color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 22%, var(--bg-2));
+  color: var(--brass);
+}
+.mod-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.mod-grid p { font-size: 13px; font-weight: 700; }
+.roll-stepper { grid-template-columns: 44px 1fr 44px; gap: 4px; }
+.roll-calc .stepper button { min-height: 44px; min-width: 44px; font-size: 22px; padding: 0; }
+.roll-calc .stat-value { font-size: 24px; }
 hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button, .chip {
@@ -357,5 +428,6 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
     color: #111;
   }
   .topbar, .dock, .steps, .no-print { display: none !important; }
-  .card, .stat-grid div, .move-grid div { break-inside: avoid; }
+  .card, .stat-grid > *, .move-grid > * { break-inside: avoid; }
+  .tap-cue, .roll-calc { display: none !important; }
 }

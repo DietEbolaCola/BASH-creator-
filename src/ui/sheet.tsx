@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { sheetRollTargets, type RollTarget } from "../engine/abilities";
 import { evaluateCharacter } from "../engine/evaluate";
 import { houseSummary } from "../engine/house";
 import { slug, type Character } from "../model/character";
@@ -7,9 +8,11 @@ import { buildPdf } from "../export/pdf";
 import { deliverFile } from "../export/files";
 import { characterToText } from "../export/text";
 import { toCharacterFile } from "../import/pipeline";
-import { getCharacter } from "../storage/db";
+import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
 import { ThemeButton } from "./bits";
+import { ArtifactList } from "./artifacts";
+import { RollCalculator, type RecentRoll } from "./rollCalculator";
 import { go } from "./router";
 
 export function SheetScreen({ id }: { id: string }) {
@@ -17,6 +20,8 @@ export function SheetScreen({ id }: { id: string }) {
   const [character, setCharacter] = useState<Character | null>(null);
   const [missing, setMissing] = useState(false);
   const [status, setStatus] = useState("");
+  const [rolling, setRolling] = useState<RollTarget | null>(null);
+  const [recent, setRecent] = useState<RecentRoll[]>([]);
 
   useEffect(() => {
     let cancel = false;
@@ -34,6 +39,15 @@ export function SheetScreen({ id }: { id: string }) {
     () => (character ? evaluateCharacter(character, rules, house) : null),
     [character, house],
   );
+  const targets = useMemo(
+    () => (character && evaluation ? sheetRollTargets(character, evaluation) : null),
+    [character, evaluation],
+  );
+
+  const persist = (next: Character) => {
+    setCharacter(next);
+    void saveCharacter(next);
+  };
 
   if (missing) {
     return (
@@ -48,7 +62,7 @@ export function SheetScreen({ id }: { id: string }) {
       </div>
     );
   }
-  if (!character || !evaluation) {
+  if (!character || !evaluation || !targets) {
     return (
       <div className="screen">
         <main className="main muted">Opening the sheet…</main>
@@ -110,6 +124,7 @@ export function SheetScreen({ id }: { id: string }) {
           <p className="small muted">Portrait link, not downloaded: {character.imageUrl.trim()}</p>
         ) : null}
         <p className="small muted">{houseSummary(house)}</p>
+        <p className="small muted no-print">Tap a stat, power, skill, or combat number to roll it.</p>
         <div className="stat-grid">
           <div>
             <b>{evaluation.totals.total}</b>
@@ -131,24 +146,56 @@ export function SheetScreen({ id }: { id: string }) {
         <section className="card stack">
           <h2>Stats</h2>
           <div className="stat-grid">
-            {evaluation.statLines.map((stat) => (
-              <div key={stat.name}>
-                <b>{stat.rank}</b>
-                <span>
-                  {stat.name} · {stat.points}
-                </span>
-              </div>
+            {targets.stats.map((stat) => (
+              <RollTile key={stat.id} target={stat} value={stat.multiplier} onRoll={setRolling} />
             ))}
           </div>
         </section>
         <section className="card stack">
           <h2>Derived</h2>
           <div className="stat-grid">
-            <Derived label="Priority" value={derived.priority} base={baseDerived.priority} />
-            <Derived label="Defence" value={derived.defence} base={baseDerived.defence} />
-            <Derived label="Mental" value={derived.mental_defence} base={baseDerived.mental_defence} />
-            <Derived label="Soak" value={derived.soak} base={baseDerived.soak} />
-            <Derived label="Hits" value={derived.hits} base={baseDerived.hits} />
+            {targets.combat.map((item) => {
+              const key = item.id.replace("combat-", "");
+              const value =
+                key === "defence"
+                  ? derived.defence
+                  : key === "mental"
+                    ? derived.mental_defence
+                    : key === "soak"
+                      ? derived.soak
+                      : key === "priority"
+                        ? derived.priority
+                        : item.multiplier;
+              const baseValue =
+                key === "defence"
+                  ? baseDerived.defence
+                  : key === "mental"
+                    ? baseDerived.mental_defence
+                    : key === "soak"
+                      ? baseDerived.soak
+                      : key === "priority"
+                        ? baseDerived.priority
+                        : value;
+              return (
+                <RollTile
+                  key={item.id}
+                  target={item}
+                  value={value}
+                  note={
+                    key === "melee" || key === "ranged"
+                      ? item.detail
+                      : value === baseValue
+                        ? item.label
+                        : `${item.label} · base ${baseValue}`
+                  }
+                  onRoll={setRolling}
+                />
+              );
+            })}
+            <div>
+              <b>{derived.hits}</b>
+              <span className="small">Hits</span>
+            </div>
           </div>
           {evaluation.derived.resultNotes.map((note) => (
             <p key={note} className="small">
@@ -189,18 +236,24 @@ export function SheetScreen({ id }: { id: string }) {
           <h2>Powers · {evaluation.totals.powerPoints}</h2>
           {evaluation.powerLines.length === 0 ? <p className="muted">None</p> : null}
           {evaluation.powerLines.map((power) => (
-            <div key={power.id}>
+            <div key={power.id} className="stack">
+              <PowerRoll powerId={power.id} name={power.name} level={power.fixed ? "" : String(power.level)} targets={targets.powers} onRoll={setRolling} />
               <div className="row">
-                <strong className="grow">
-                  {power.name} {power.fixed ? "" : power.level}
-                </strong>
-                <span>{power.charged ? power.cost : `0 (book ${power.bookCost})`}</span>
+                <span className="grow small muted">
+                  {power.charged ? `${power.cost} ${power.cost === 1 ? "pt" : "pts"}` : `0 (book ${power.bookCost})`}
+                </span>
               </div>
               {power.note ? <p className="small muted">{power.note}</p> : null}
               {power.toHit != null || power.damage != null ? (
-                <p className="small">
-                  To hit {power.toHit ?? "—"} · Damage {power.damage ?? "—"}
-                </p>
+                <div className="row">
+                  {targets.powers
+                    .filter((item) => item.id === `power-${power.id}-tohit` || item.id === `power-${power.id}-damage`)
+                    .map((item) => (
+                      <button key={item.id} type="button" className="roll-chip" onClick={() => setRolling(item)}>
+                        {item.label} · {item.detail}
+                      </button>
+                    ))}
+                </div>
               ) : null}
               {power.stat ? <p className="small">Stat: {power.stat}</p> : null}
               {power.styles.length ? <p className="small">Styles: {power.styles.join(", ")}</p> : null}
@@ -211,10 +264,16 @@ export function SheetScreen({ id }: { id: string }) {
                 </p>
               ))}
               {power.child ? (
-                <p className="small">
-                  Nested {power.child.name} {power.child.fixed ? "" : power.child.level}
-                  {power.child.charged ? ` · ${power.child.cost}` : " · not charged"}
-                </p>
+                <div className="stack">
+                  <PowerRoll
+                    powerId={power.child.id}
+                    name={`Nested ${power.child.name}`}
+                    level={power.child.fixed ? "" : String(power.child.level)}
+                    targets={targets.powers}
+                    onRoll={setRolling}
+                  />
+                  <p className="small">{power.child.charged ? `${power.child.cost} pts` : "not charged"}</p>
+                </div>
               ) : null}
             </div>
           ))}
@@ -245,15 +304,23 @@ export function SheetScreen({ id }: { id: string }) {
             {evaluation.skillBudget.usedMental + evaluation.skillBudget.usedPhysical} of {evaluation.skillBudget.total} slots
             · languages {evaluation.languages}
           </p>
-          {evaluation.skillLines.map((skill) => (
-            <p key={`${skill.category}-${skill.skill}`}>
-              <strong>{skill.skill}</strong> x{skill.multiplier}
-              <span className="muted">
-                {" "}
-                · {skill.slots} slots · {skill.specialties.join(", ")}
-              </span>
-            </p>
-          ))}
+          {evaluation.skillLines.map((skill) => {
+            const target = targets.skills.find((item) => item.id === `skill-${skill.category}-${skill.skill}`);
+            if (!target) return null;
+            return (
+              <button key={target.id} type="button" className="roll-row" onClick={() => setRolling(target)}>
+                <strong>{skill.skill}</strong>
+                <span className="muted">
+                  {target.detail} · {skill.slots} {skill.slots === 1 ? "slot" : "slots"} · {skill.specialties.join(", ")}
+                </span>
+                <span className="tap-cue">Roll</span>
+              </button>
+            );
+          })}
+        </section>
+        <section className="card stack">
+          <h2>Artifacts</h2>
+          <ArtifactList character={character} onChange={persist} />
         </section>
         <section className="card stack">
           <h2>Mental malfunction</h2>
@@ -298,18 +365,67 @@ export function SheetScreen({ id }: { id: string }) {
         </div>
         {status ? <p className="small">{status}</p> : null}
       </main>
+      {rolling ? (
+        <RollCalculator
+          character={character}
+          target={rolling}
+          recent={recent}
+          onRecent={(roll) => setRecent((current) => [roll, ...current].slice(0, 5))}
+          onClose={() => setRolling(null)}
+        />
+      ) : null}
     </div>
   );
 }
 
-function Derived({ label, value, base }: { label: string; value: number; base: number }) {
+function RollTile({
+  target,
+  value,
+  note,
+  onRoll,
+}: {
+  target: RollTarget;
+  value: number | string;
+  note?: string;
+  onRoll: (target: RollTarget) => void;
+}) {
   return (
-    <div>
+    <button type="button" className="roll-tile" onClick={() => onRoll(target)} aria-label={`Roll ${target.label}`}>
       <b>{value}</b>
-      <span className="small">
-        {label}
-        {value === base ? "" : ` · base ${base}`}
-      </span>
-    </div>
+      <span className="small">{note ?? target.label}</span>
+      <span className="tap-cue">Roll</span>
+    </button>
+  );
+}
+
+function PowerRoll({
+  powerId,
+  name,
+  level,
+  targets,
+  onRoll,
+}: {
+  powerId: string;
+  name: string;
+  level: string;
+  targets: RollTarget[];
+  onRoll: (target: RollTarget) => void;
+}) {
+  const target = targets.find((item) => item.id === `power-${powerId}`);
+  if (!target) {
+    return (
+      <strong>
+        {name} {level}
+      </strong>
+    );
+  }
+  return (
+    <button type="button" className="roll-row" onClick={() => onRoll(target)}>
+      <strong className="grow">
+        {name} {level}
+      </strong>
+      <span className="muted">{target.detail}</span>
+      <span className="tap-cue">Roll</span>
+    </button>
   );
 }

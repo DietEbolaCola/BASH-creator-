@@ -1,4 +1,4 @@
-import { blankPower, now, uid, type Character, type PowerInstance, type SkillPick } from "../model/character";
+import { blankArtifact, blankPower, now, uid, type Artifact, type Character, type PowerInstance, type SkillPick } from "../model/character";
 import type { StatName } from "../rules/types";
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -91,6 +91,28 @@ function coerceNamedList(value: unknown): { id: string; name: string; note: stri
   });
 }
 
+function flag(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+export function coerceArtifacts(value: unknown): Artifact[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const row = record(item);
+    if (!row) return [];
+    const artifact = blankArtifact(text(row.name));
+    if (typeof row.id === "string" && row.id) artifact.id = row.id;
+    artifact.equipped = flag(row.equipped, true);
+    artifact.bonusDiceCount = Math.max(0, Math.round(whole(row.bonusDiceCount, 0)));
+    artifact.bonusDiceExplode = flag(row.bonusDiceExplode, true);
+    artifact.diceMod = Math.round(whole(row.diceMod, 0));
+    artifact.multiplierMod = Math.round(whole(row.multiplierMod, 0));
+    artifact.resultMod = Math.round(whole(row.resultMod, 0));
+    artifact.notes = text(row.notes);
+    return [artifact];
+  });
+}
+
 function coerceStats(value: unknown): Record<StatName, number> | null {
   const row = record(value);
   if (!row) return null;
@@ -145,6 +167,7 @@ export function coerceCharacter(value: unknown): Character | null {
       mental: coerceSkills(skills?.mental),
       physical: coerceSkills(skills?.physical),
     },
+    artifacts: coerceArtifacts(row.artifacts),
     createdAt: text(row.createdAt, stamp),
     updatedAt: text(row.updatedAt, stamp),
   };

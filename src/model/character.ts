@@ -41,6 +41,19 @@ export type SkillPick = {
   specialties: string[];
 };
 
+/** Campaign gear. Artifacts never spend Character Points. */
+export type Artifact = {
+  id: string;
+  name: string;
+  equipped: boolean;
+  bonusDiceCount: number;
+  bonusDiceExplode: boolean;
+  diceMod: number;
+  multiplierMod: number;
+  resultMod: number;
+  notes: string;
+};
+
 export type Character = {
   id: string;
   formatVersion: 1;
@@ -61,6 +74,8 @@ export type Character = {
   advantages: { id: string; name: string; note: string }[];
   disadvantages: { id: string; name: string; note: string }[];
   skills: { mental: SkillPick[]; physical: SkillPick[] };
+  /** Missing on older saves. Treat as []. */
+  artifacts?: Artifact[];
   createdAt: string;
   updatedAt: string;
 };
@@ -73,6 +88,7 @@ export const STEPS = [
   { id: "disadvantages", label: "Disadvantages" },
   { id: "weaknesses", label: "Weaknesses" },
   { id: "skills", label: "Skills" },
+  { id: "artifacts", label: "Artifacts" },
   { id: "review", label: "Review" },
 ] as const;
 
@@ -84,6 +100,24 @@ export function uid(): string {
 
 export function now(): string {
   return new Date().toISOString();
+}
+
+export function blankArtifact(name = ""): Artifact {
+  return {
+    id: uid(),
+    name,
+    equipped: true,
+    bonusDiceCount: 0,
+    bonusDiceExplode: true,
+    diceMod: 0,
+    multiplierMod: 0,
+    resultMod: 0,
+    notes: "",
+  };
+}
+
+export function artifactsOf(character: Character): Artifact[] {
+  return character.artifacts ?? [];
 }
 
 export function blankPower(name: string, level: number): PowerInstance {
@@ -124,6 +158,7 @@ export function createCharacter(rules: Ruleset): Character {
     advantages: [],
     disadvantages: [],
     skills: { mental: [], physical: [] },
+    artifacts: [],
     createdAt: stamp,
     updatedAt: stamp,
   };

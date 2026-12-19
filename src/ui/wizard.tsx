@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { evaluateCharacter } from "../engine/evaluate";
-import { STEPS, now, type Character, type StepId } from "../model/character";
+import { STEPS, artifactsOf, now, type Character, type StepId } from "../model/character";
 import { rules } from "../rules/load";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { IssueList, NumberStepper, Overlay, PointsBar, ThemeButton } from "./bits";
@@ -8,6 +8,7 @@ import { useHouse } from "./houseContext";
 import { PowersStep } from "./powers";
 import { go } from "./router";
 import { SkillStep, TraitStep, WeaknessStep } from "./traits";
+import { ArtifactList } from "./artifacts";
 
 export function Wizard({ id, step }: { id: string; step: StepId }) {
   const { house } = useHouse();
@@ -95,6 +96,7 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
         ) : null}
         {step === "weaknesses" ? <WeaknessStep character={character} onChange={setCharacter} /> : null}
         {step === "skills" ? <SkillStep character={character} onChange={setCharacter} /> : null}
+        {step === "artifacts" ? <ArtifactList character={character} onChange={setCharacter} /> : null}
         {step === "review" ? <ReviewStep character={character} /> : null}
       </main>
       {issuesOpen ? (
@@ -267,6 +269,7 @@ function ReviewStep({ character }: { character: Character }) {
         <p>
           Advantages {evaluation.totals.advantages} · Disadvantages {evaluation.totals.disadvantages}
         </p>
+        <p>Artifacts {artifactsOf(character).length} · Campaign Gear · 0 CP</p>
       </article>
       <IssueList evaluation={evaluation} />
       <button type="button" className="primary" onClick={() => go(`/c/${character.id}/sheet`)}>
