@@ -52,7 +52,7 @@ export function ListScreen() {
         <ThemeButton />
       </header>
       <main className="main stack">
-        <p className="muted">A phone sheet for one table. Nothing here calls the network.</p>
+        <p className="muted">A phone sheet for one table. Portrait wiki lookup is the only optional network call.</p>
         <button type="button" className="primary" onClick={() => void create()}>
           New character
         </button>

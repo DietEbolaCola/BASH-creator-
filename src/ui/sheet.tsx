@@ -3,6 +3,7 @@ import { sheetRollTargets, type RollTarget } from "../engine/abilities";
 import { evaluateCharacter } from "../engine/evaluate";
 import { houseSummary } from "../engine/house";
 import { slug, type Character } from "../model/character";
+import { withPlayDefaults } from "../model/play";
 import { rules } from "../rules/load";
 import { buildPdf } from "../export/pdf";
 import { deliverFile } from "../export/files";
@@ -12,6 +13,9 @@ import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
 import { ThemeButton } from "./bits";
 import { ArtifactList } from "./artifacts";
+import { HealthTracker } from "./healthTracker";
+import { HeroDiceControls } from "./heroDice";
+import { PortraitCard } from "./portrait";
 import { RollCalculator, type RecentRoll } from "./rollCalculator";
 import { go } from "./router";
 
@@ -27,8 +31,14 @@ export function SheetScreen({ id }: { id: string }) {
     let cancel = false;
     void getCharacter(id).then((found) => {
       if (cancel) return;
-      if (!found) setMissing(true);
-      else setCharacter(found);
+      if (!found) {
+        setMissing(true);
+        return;
+      }
+      const evaluation = evaluateCharacter(found, rules, house);
+      const hydrated = withPlayDefaults(found, evaluation.derived.withPowers.hits, evaluation.totals.heroDice);
+      setCharacter(hydrated);
+      void saveCharacter(hydrated);
     });
     return () => {
       cancel = true;
@@ -117,12 +127,14 @@ export function SheetScreen({ id }: { id: string }) {
         <ThemeButton />
       </header>
       <main className="main stack">
-        <p className="sheet-name">{character.name.trim() || "Unnamed"}</p>
-        <p>{character.concept.trim() || "No concept yet."}</p>
-        {character.identity.trim() ? <p className="muted">Identity: {character.identity}</p> : null}
-        {character.imageUrl.trim() ? (
-          <p className="small muted">Portrait link, not downloaded: {character.imageUrl.trim()}</p>
-        ) : null}
+        <div className="sheet-hero">
+          <PortraitCard character={character} onChange={persist} />
+          <div className="stack">
+            <p className="sheet-name">{character.name.trim() || "Unnamed"}</p>
+            <p>{character.concept.trim() || "No concept yet."}</p>
+            {character.identity.trim() ? <p className="muted">Identity: {character.identity}</p> : null}
+          </div>
+        </div>
         <p className="small muted">{houseSummary(house)}</p>
         <p className="small muted no-print">Tap a stat, power, skill, or combat number to roll it.</p>
         <div className="stat-grid">
@@ -134,15 +146,13 @@ export function SheetScreen({ id }: { id: string }) {
             <b>{evaluation.totals.setbacks > 0 ? evaluation.totals.setbacks : evaluation.totals.heroPoints}</b>
             <span className="small muted">{evaluation.totals.setbacks > 0 ? "setbacks" : "hero points"}</span>
           </div>
-          <div>
-            <b>{evaluation.totals.heroDice}</b>
-            <span className="small muted">hero dice</span>
-          </div>
+          <HeroDiceControls character={character} starting={evaluation.totals.heroDice} onChange={persist} />
           <div>
             <b>{evaluation.totals.campaign}</b>
             <span className="small muted">campaign</span>
           </div>
         </div>
+        <HealthTracker character={character} derivedHits={derived.hits} onChange={persist} />
         <section className="card stack">
           <h2>Stats</h2>
           <div className="stat-grid">
@@ -193,8 +203,8 @@ export function SheetScreen({ id }: { id: string }) {
               );
             })}
             <div>
-              <b>{derived.hits}</b>
-              <span className="small">Hits</span>
+              <b>{character.currentHits ?? derived.hits}</b>
+              <span className="small">Hits · max {character.maxHits ?? derived.hits}</span>
             </div>
           </div>
           {evaluation.derived.resultNotes.map((note) => (
@@ -368,9 +378,12 @@ export function SheetScreen({ id }: { id: string }) {
       {rolling ? (
         <RollCalculator
           character={character}
+          derivedHits={derived.hits}
+          startingHeroDice={evaluation.totals.heroDice}
           target={rolling}
           recent={recent}
           onRecent={(roll) => setRecent((current) => [roll, ...current].slice(0, 5))}
+          onChange={persist}
           onClose={() => setRolling(null)}
         />
       ) : null}

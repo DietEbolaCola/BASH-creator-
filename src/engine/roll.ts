@@ -10,7 +10,7 @@ export type DieChip = {
 export type DiceGroup = {
   id: string;
   label: string;
-  kind: "base" | "artifact";
+  kind: "base" | "artifact" | "hero";
   dice: DieChip[];
   total: number;
   exploded: boolean;
@@ -24,6 +24,10 @@ export type RollSettings = {
   diceMod: number;
   multiplierMod: number;
   resultMod: number;
+  /** Hero Dice spent on this roll. Each die adds +1d6 to the base pool before multiplying. */
+  heroDiceCount?: number;
+  /** When true, each Hero Die explodes on 6. Default false: a flat +1d6. */
+  heroDiceExplode?: boolean;
 };
 
 export type ScoredRoll = {
@@ -130,6 +134,19 @@ export function rollPlainDice(rng: Rng, count: number): DieChip[] {
 }
 
 /**
+ * Hero Dice: +1d6 per die, added to the base pool before multiplying.
+ * Default is a flat d6. When exploding is on, each die keeps rolling on 6.
+ */
+export function rollHeroDice(rng: Rng, count: number, explode: boolean): DieChip[] {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return [];
+  if (!explode) return rollPlainDice(rng, n);
+  const dice: DieChip[] = [];
+  for (let i = 0; i < n; i += 1) dice.push(...rollExploding1d6(rng));
+  return dice;
+}
+
+/**
  * Artifact bonus dice.
  * +2d6 (and every extra pair) explode on doubles. A leftover single die explodes on 6.
  * When exploding is off, the dice are a flat sum.
@@ -170,7 +187,7 @@ export function formatDice(dice: DieChip[]): string {
 
 export function formatEquation(roll: Omit<ScoredRoll, "equation">): string {
   const parts = roll.groups.map((group) => {
-    const name = group.kind === "base" ? "Base" : group.label;
+    const name = group.kind === "base" ? "Base" : group.kind === "hero" ? "Hero Dice" : group.label;
     return `${name} ${group.total} [${formatDice(group.dice)}]`;
   });
   parts.push(`Mod ${signed(roll.diceMod)}`);
@@ -193,7 +210,9 @@ export function scoreRoll(settings: RollSettings, groups: DiceGroup[]): ScoredRo
   const effectiveMultiplier = settings.multiplier + multiplierMod;
   const zeroRule = effectiveMultiplier <= 0;
   const appliedMultiplier = zeroRule ? 1 : effectiveMultiplier;
-  const visible = groups.filter((group) => group.kind === "base" || settings.activeArtifactIds.includes(group.id));
+  const visible = groups.filter(
+    (group) => group.kind === "base" || group.kind === "hero" || settings.activeArtifactIds.includes(group.id),
+  );
   const rawDiceSum = visible.reduce((sum, group) => sum + group.total, 0) + diceMod;
   const diceSum = Math.max(0, rawDiceSum);
   const total = diceSum * appliedMultiplier + resultMod;
@@ -221,6 +240,8 @@ export function rollAbility(settings: RollSettings, rng: Rng): ScoredRoll {
   const effectiveMultiplier = settings.multiplier + settings.multiplierMod + fromGear.multiplierMod;
   const baseDice = effectiveMultiplier <= 0 ? rollExploding1d6(rng) : rollExploding2d6(rng);
   const groups: DiceGroup[] = [finishGroup("base", "Base", "base", baseDice)];
+  const heroDice = rollHeroDice(rng, settings.heroDiceCount ?? 0, settings.heroDiceExplode === true);
+  if (heroDice.length > 0) groups.push(finishGroup("hero", "Hero Dice", "hero", heroDice));
   for (const artifact of active) {
     const dice = rollArtifactDice(rng, artifact.bonusDiceCount, artifact.bonusDiceExplode);
     if (dice.length === 0) continue;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- The sheet tracks live Hits and optional Barrier Hits, with quick damage, healing, Full Heal, and Recharge Barrier. The Roll Calculator can apply a roll as healing, damage, or Soak overflow.
+- Hero Dice have +/− controls on the sheet. The Roll Calculator can add +1d6 per Hero Die before multiplying, spend dice on a roll, or spend one die to re-roll.
+- The sheet shows a character portrait. Paste a Miraheze or Fandom wiki page, a File: page, or a direct image URL, or upload a local image that is compressed for offline storage. Older saves and bashcreator.net portrait links still load.
+
 ## 0.1.3
 
 - The character sheet rolls BASH! UE checks. Tap a stat, power, skill, or combat number to open the Roll Calculator. It shows exploding dice, artifact dice, and the equation, and keeps the last five rolls from this visit.

@@ -1,4 +1,14 @@
-import { blankArtifact, blankPower, now, uid, type Artifact, type Character, type PowerInstance, type SkillPick } from "../model/character";
+import {
+  blankArtifact,
+  blankPower,
+  now,
+  uid,
+  type Artifact,
+  type BarrierState,
+  type Character,
+  type PowerInstance,
+  type SkillPick,
+} from "../model/character";
 import type { StatName } from "../rules/types";
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -113,6 +123,24 @@ export function coerceArtifacts(value: unknown): Artifact[] {
   });
 }
 
+function optionalWhole(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? Math.round(value) : undefined;
+}
+
+export function coerceBarrier(value: unknown): BarrierState | undefined {
+  const row = record(value);
+  if (!row) return undefined;
+  const max = Math.max(0, whole(row.max, 0));
+  const current = Math.max(0, Math.min(max || Number.POSITIVE_INFINITY, whole(row.current, max)));
+  return {
+    enabled: flag(row.enabled, false),
+    current: Number.isFinite(current) ? current : 0,
+    max,
+    label: typeof row.label === "string" && row.label.trim() ? row.label.trim() : undefined,
+    absorbFirst: flag(row.absorbFirst, true),
+  };
+}
+
 function coerceStats(value: unknown): Record<StatName, number> | null {
   const row = record(value);
   if (!row) return null;
@@ -131,6 +159,12 @@ export function coerceCharacter(value: unknown): Character | null {
   const skills = record(row.skills);
   const stamp = now();
   const normal = coerceStats(row.normalStats);
+  const imageUrl = text(row.imageUrl);
+  const portraitUrl = text(row.portraitUrl) || imageUrl;
+  const currentHits = optionalWhole(row.currentHits);
+  const maxHits = optionalWhole(row.maxHits);
+  const heroDice = optionalWhole(row.heroDice);
+  const barrier = coerceBarrier(row.barrier);
   return {
     id: text(row.id, uid()),
     formatVersion: 1,
@@ -139,7 +173,9 @@ export function coerceCharacter(value: unknown): Character | null {
     identity: text(row.identity),
     mentalMalfunction: text(row.mentalMalfunction),
     notes: text(row.notes),
-    imageUrl: text(row.imageUrl),
+    imageUrl: imageUrl || portraitUrl,
+    portraitUrl: portraitUrl || undefined,
+    portraitSourceUrl: text(row.portraitSourceUrl) || undefined,
     powerLevelName: text(row.powerLevelName, "Street Level"),
     campaignPoints: whole(row.campaignPoints, 25),
     stats,
@@ -168,6 +204,10 @@ export function coerceCharacter(value: unknown): Character | null {
       physical: coerceSkills(skills?.physical),
     },
     artifacts: coerceArtifacts(row.artifacts),
+    currentHits,
+    maxHits: maxHits != null && maxHits > 0 ? maxHits : undefined,
+    barrier,
+    heroDice: heroDice != null && heroDice >= 0 ? heroDice : undefined,
     createdAt: text(row.createdAt, stamp),
     updatedAt: text(row.updatedAt, stamp),
   };

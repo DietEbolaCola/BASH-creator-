@@ -101,6 +101,12 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
     "physical": []
   },
   "artifacts": [],
+  "currentHits": 100,
+  "maxHits": 100,
+  "barrier": { "enabled": false, "current": 0, "max": 0 },
+  "heroDice": 0,
+  "portraitUrl": "",
+  "portraitSourceUrl": "",
   "createdAt": "",
   "updatedAt": ""
 }
@@ -115,6 +121,8 @@ A power instance:
 - `limitations[]`: `name`, optional `reduction` (Custom), optional `note`
 - `nested`: `null` or `{ "mode": "linked" | "multi-same" | "multi-different" | "multi-suite", "power": <power> }`
 - `sharesLimitationWith`: the other power's `id`, or `null`
+
+Play-state fields are optional. Older saves omit them: `maxHits` and `currentHits` default to the derived Hits (100, or 80 with Age (Old)), `heroDice` defaults to the starting Hero Dice from leftover points, and `barrier` stays off unless the character has Force Field or another barrier power. `portraitUrl` falls back to `imageUrl`. A local portrait may be a compressed data URL.
 
 `artifacts` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each artifact is campaign gear and costs 0 Character Points:
 

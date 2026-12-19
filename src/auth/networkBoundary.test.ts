@@ -13,9 +13,10 @@ function walk(dir: string): string[] {
 }
 
 describe("network boundary", () => {
-  it("keeps the only runtime network call in the hosted password check", () => {
+  it("keeps runtime network calls in the password check and portrait lookup", () => {
     const hits = walk("src")
       .filter((file) => !file.endsWith(`${join("src", "auth", "unlock.ts")}`))
+      .filter((file) => !file.endsWith(`${join("src", "portrait", "fetch.ts")}`))
       .filter((file) => !file.endsWith("networkBoundary.test.ts"))
       .filter((file) => NETWORK.test(readFileSync(file, "utf8")));
     expect(hits).toEqual([]);

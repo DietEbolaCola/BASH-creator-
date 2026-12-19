@@ -18,6 +18,8 @@ describe("import pipeline", () => {
     expect(result.character.name).toBe("Night Heron");
     expect(result.character.powers).toHaveLength(original.powers.length);
     expect(result.character.artifacts).toEqual([]);
+    expect(result.character.maxHits).toBeUndefined();
+    expect(result.character.currentHits).toBeUndefined();
     expect(result.houseRules).toEqual(COREBOOK_PRESET);
     expect(evaluateCharacter(result.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
   });
@@ -29,6 +31,8 @@ describe("import pipeline", () => {
     delete stripped.character.artifacts;
     const restored = importDocument(stripped, rules);
     expect(restored.character.artifacts).toEqual([]);
+    expect(restored.character.heroDice).toBeUndefined();
+    expect(restored.character.barrier).toBeUndefined();
     expect(evaluateCharacter(restored.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
 
     original.artifacts = [
@@ -87,6 +91,10 @@ describe("import pipeline", () => {
     expect(character.notes).toContain("Player: Table");
     expect(character.notes).toContain("Notebook");
     expect(character.imageUrl).toBe("https://example.com/sample-psion.png");
+    expect(character.portraitUrl).toBe("https://example.com/sample-psion.png");
+    expect(character.maxHits).toBe(100);
+    expect(character.currentHits).toBe(100);
+    expect(character.barrier).toMatchObject({ enabled: true, label: "Force Field" });
     expect(character.powerLevelName).toBe("Custom");
     expect(character.campaignPoints).toBe(30);
     expect(character.stats).toEqual({ Brawn: 2, Agility: 4, Mind: 5 });
@@ -169,6 +177,25 @@ describe("import pipeline", () => {
 
   it("rejects a file that is not a character", () => {
     expect(() => importDocument({ hello: "nope" }, rules)).toThrow(ImportError);
+  });
+
+  it("round-trips Hits, Barrier, Hero Dice, and portrait fields", () => {
+    const original = sampleToCharacter(rules.samples[1]);
+    original.currentHits = 64;
+    original.maxHits = 110;
+    original.heroDice = 2;
+    original.barrier = { enabled: true, current: 40, max: 90, label: "Force Field", absorbFirst: true };
+    original.portraitUrl = "https://cdn.example.com/practice-hero.png";
+    original.portraitSourceUrl = "https://your-wiki.miraheze.org/wiki/Hero_Name";
+    original.imageUrl = original.portraitUrl;
+    const file = toCharacterFile(original, COREBOOK_PRESET);
+    const result = importDocument(JSON.parse(JSON.stringify(file)), rules);
+    expect(result.character.currentHits).toBe(64);
+    expect(result.character.maxHits).toBe(110);
+    expect(result.character.heroDice).toBe(2);
+    expect(result.character.barrier).toEqual(original.barrier);
+    expect(result.character.portraitUrl).toBe("https://cdn.example.com/practice-hero.png");
+    expect(result.character.portraitSourceUrl).toBe("https://your-wiki.miraheze.org/wiki/Hero_Name");
   });
 });
 

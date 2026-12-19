@@ -19,7 +19,7 @@ jobs:
       - name: Refuse runtime network calls
         run: |
           hits="$(grep -RInE 'fetch\(|XMLHttpRequest|new WebSocket' src --include='*.ts' --include='*.tsx' || true)"
-          extra="$(printf '%s\n' "$hits" | grep -vE '^src/auth/unlock.ts:|^src/auth/networkBoundary.test.ts:' || true)"
+          extra="$(printf '%s\n' "$hits" | grep -vE '^src/auth/unlock.ts:|^src/portrait/fetch.ts:|^src/auth/networkBoundary.test.ts:' || true)"
           if [[ -n "${extra//[[:space:]]/}" ]]; then
             printf '%s\n' "$extra"
             echo "runtime network call in src" >&2
@@ -59,6 +59,6 @@ jobs:
       - run: bash scripts/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: bash-creator-v0.1.3
+          name: bash-creator-v0.1.4
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

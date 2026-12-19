@@ -1,10 +1,11 @@
 import { blankPower, createCharacter, uid, type Character, type EnhancementPick, type LimitationPick } from "../model/character";
+import { suggestedBarrier } from "../model/play";
 import type { Ruleset } from "../rules/types";
 import type { ImportResult } from "./pipeline";
 
 /**
  * bashcreator.net's Export button copies a raw JSON object.
- * Portrait URLs are kept as text. Nothing here loads them.
+ * Portrait URLs are kept as text. The sheet can display them later.
  */
 
 const AREA_SIZES: Record<string, { name: string; size: string }> = {
@@ -87,6 +88,7 @@ export function importBashcreator(
 
   const image = text(take("image"));
   character.imageUrl = image;
+  if (image) character.portraitUrl = image;
 
   const allowance = numberish(take("pointAllowance"));
   if (allowance == null) {
@@ -112,8 +114,11 @@ export function importBashcreator(
   const old = arrayOf(take("disadvantages")).some((item) => isRecord(item) && norm(text(item.name)) === norm("Age (Old)"));
   if (hits != null) {
     const expected = old ? 80 : 100;
+    const stored = Math.max(1, Math.round(hits));
+    character.maxHits = stored;
+    character.currentHits = stored;
     if (hits !== expected) {
-      warnings.push(`The file says ${hits} hits. This app uses ${expected}${old ? " with Age (Old)" : ""}.`);
+      warnings.push(`The file says ${hits} hits. This app uses ${expected}${old ? " with Age (Old)" : ""} unless you edit Max Hits.`);
     }
   }
 
@@ -162,6 +167,8 @@ export function importBashcreator(
   for (const key of Object.keys(input)) {
     if (!consumed.has(key)) unmapped.push(key);
   }
+  const barrier = suggestedBarrier(character);
+  if (barrier) character.barrier = barrier;
   return { character, warnings, unmapped, houseRules: null };
 }
 

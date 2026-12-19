@@ -30,7 +30,7 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
     "",
     `${character.powerLevelName} · ${totals.campaign} campaign points`,
     `Built ${totals.total} · ${totals.heroPoints} Hero Points · ${totals.setbacks} Setbacks`,
-    `Hero dice ${totals.heroDice} (${totals.heroPointRemainder} toward the next, 5 per die)`,
+    `Hero dice ${character.heroDice ?? totals.heroDice} (${totals.heroPointRemainder} toward the next, 5 per die)`,
     `Stats ${totals.statPoints} · Powers ${totals.powerPoints} · Weaknesses -${totals.weaknessRefund}`,
     `House rules: ${houseSummary(house)}`,
     "",
@@ -38,7 +38,10 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
   ];
   const heading: string[] = [];
   if (character.identity.trim()) heading.push(`Identity: ${character.identity.trim()}`);
-  if (character.imageUrl.trim()) heading.push(`Portrait link (not downloaded): ${character.imageUrl.trim()}`);
+  const portrait = (character.portraitUrl || character.imageUrl).trim();
+  if (portrait && !portrait.startsWith("data:")) heading.push(`Portrait: ${portrait}`);
+  else if (portrait.startsWith("data:")) heading.push("Portrait: stored on this device");
+  if (character.portraitSourceUrl?.trim()) heading.push(`Portrait source: ${character.portraitSourceUrl.trim()}`);
   if (heading.length) lines.splice(2, 0, ...heading);
   for (const stat of evaluation.statLines) {
     lines.push(`${stat.name} ${stat.rank} (${stat.points})`);
@@ -50,8 +53,13 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
     `Defence ${evaluation.derived.withPowers.defence} (base ${evaluation.derived.base.defence})`,
     `Mental defence ${evaluation.derived.withPowers.mental_defence} (base ${evaluation.derived.base.mental_defence})`,
     `Soak ${evaluation.derived.withPowers.soak} (base ${evaluation.derived.base.soak})`,
-    `Hits ${evaluation.derived.withPowers.hits}`,
+    `Hits ${character.currentHits ?? evaluation.derived.withPowers.hits} / ${character.maxHits ?? evaluation.derived.withPowers.hits}`,
   );
+  if (character.barrier?.enabled) {
+    lines.push(
+      `${character.barrier.label?.trim() || "Barrier"} ${character.barrier.current} / ${character.barrier.max}`,
+    );
+  }
   for (const note of evaluation.derived.resultNotes) lines.push(note);
   lines.push(
     "",
