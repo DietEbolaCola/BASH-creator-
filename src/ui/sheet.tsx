@@ -18,6 +18,7 @@ import { HeroDiceControls } from "./heroDice";
 import { PortraitCard } from "./portrait";
 import { RollCalculator, type RecentRoll } from "./rollCalculator";
 import { go } from "./router";
+import { SheetTraits } from "./sheetTraits";
 
 export function SheetScreen({ id }: { id: string }) {
   const { house } = useHouse();
@@ -303,11 +304,7 @@ export function SheetScreen({ id }: { id: string }) {
             </p>
           ))}
         </section>
-        <section className="card stack">
-          <h2>Advantages and disadvantages</h2>
-          <p>{character.advantages.map((item) => item.name).join(", ") || "No advantages"}</p>
-          <p>{character.disadvantages.map((item) => item.name).join(", ") || "No disadvantages"}</p>
-        </section>
+        <SheetTraits character={character} onChange={persist} />
         <section className="card stack">
           <h2>Skills</h2>
           <p className="small muted">

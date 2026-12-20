@@ -101,6 +101,30 @@ function coerceNamedList(value: unknown): { id: string; name: string; note: stri
   });
 }
 
+function coerceUsedMap(value: unknown): Record<string, boolean> {
+  const row = record(value);
+  if (!row) return {};
+  const used: Record<string, boolean> = {};
+  for (const [key, flagValue] of Object.entries(row)) {
+    if (flagValue === true) used[key] = true;
+  }
+  return used;
+}
+
+function coerceAdvantages(value: unknown, usedMap: Record<string, boolean>): Character["advantages"] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (typeof item === "string") {
+      return [{ id: uid(), name: item, note: "", ...(usedMap[item] === true ? { used: true } : {}) }];
+    }
+    const row = record(item);
+    if (!row || typeof row.name !== "string") return [];
+    const id = text(row.id, uid());
+    const used = row.used === true || usedMap[id] === true || usedMap[row.name] === true;
+    return [{ id, name: row.name, note: text(row.note), ...(used ? { used: true } : {}) }];
+  });
+}
+
 function flag(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
@@ -197,7 +221,7 @@ export function coerceCharacter(value: unknown): Character | null {
           ];
         })
       : [],
-    advantages: coerceNamedList(row.advantages),
+    advantages: coerceAdvantages(row.advantages, coerceUsedMap(row.usedAdvantages)),
     disadvantages: coerceNamedList(row.disadvantages),
     skills: {
       mental: coerceSkills(skills?.mental),

@@ -2313,7 +2313,7 @@
       "name": "Celebrity",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "Famous and popular; people listen and do favours.",
+      "summary": "Famous and popular, so people listen and often do favours.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2333,6 +2333,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Once per issue, reroll any dice roll.",
       "source": "core_1st",
+      "limited_use": "once_per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2360,6 +2361,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Once per issue, invent and build a replacement gadget (2nd: or take Setbacks equal to its value; 1 Hero Point for a one-use gadget).",
       "source": "core_1st",
+      "limited_use": "once_per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2406,6 +2408,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Spend Hero Points on allies at double effect; 5 Team Hero Points per issue; one per team.",
       "source": "core_1st",
+      "limited_use": "per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2413,7 +2416,7 @@
       "name": "Mentor",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "A wise mentor who gives advice when visited.",
+      "summary": "A wise mentor who gives advice and guidance when you visit.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2424,6 +2427,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Once per issue, shake off one ongoing negative status and restore Hits to 20.",
       "source": "core_1st",
+      "limited_use": "once_per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2461,6 +2465,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Once per issue, take an interrupt action without a Hero Die.",
       "source": "core_1st",
+      "limited_use": "once_per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2517,6 +2522,7 @@
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
       "summary": "Once per issue, perform a Power Stunt without a Hero Die.",
       "source": "core_1st",
+      "limited_use": "once_per_issue",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
     },
@@ -2524,7 +2530,7 @@
       "name": "Custom",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "User-defined advantage.",
+      "summary": "A Narrator-approved advantage of your own. Write what it does in the note.",
       "source": "bashcreator_custom",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2563,7 +2569,7 @@
       "name": "Destitute",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "Very poor, lacking normal comforts.",
+      "summary": "Very poor, lacking ordinary comforts and spare cash.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2581,7 +2587,7 @@
       "name": "Freak",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "Physically obviously not a normal human.",
+      "summary": "Looks obviously inhuman, so hiding in a crowd and passing as ordinary is hard.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2653,7 +2659,7 @@
       "name": "Public ID",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "The public knows your identity.",
+      "summary": "The public knows your secret identity, so civilian life is exposed.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2671,7 +2677,7 @@
       "name": "Secret",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "A damaging secret nobody else knows.",
+      "summary": "A damaging secret that would hurt you if it came out.",
       "source": "core_1st",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"
@@ -2725,7 +2731,7 @@
       "name": "Custom",
       "cost": 0,
       "pairing_rule": "Each advantage must be matched by one disadvantage.",
-      "summary": "User-defined disadvantage.",
+      "summary": "A Narrator-approved disadvantage of your own. Write what it does in the note.",
       "source": "bashcreator_custom",
       "missing_from_bashcreator_net": false,
       "bashcreator_net": "present"

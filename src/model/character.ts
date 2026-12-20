@@ -85,7 +85,7 @@ export type Character = {
   normalStats: Record<StatName, number> | null;
   powers: PowerInstance[];
   weaknesses: { id: string; name: string; sourceDetail: string }[];
-  advantages: { id: string; name: string; note: string }[];
+  advantages: { id: string; name: string; note: string; used?: boolean }[];
   disadvantages: { id: string; name: string; note: string }[];
   skills: { mental: SkillPick[]; physical: SkillPick[] };
   /** Missing on older saves. Treat as []. */

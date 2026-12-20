@@ -134,6 +134,7 @@ function parseTrait(value: unknown, label: string): TraitDef {
     cost: typeof row.cost === "number" ? row.cost : 0,
     hits: typeof row.hits === "number" ? row.hits : undefined,
     notes: typeof row.notes === "string" ? row.notes : undefined,
+    limitedUse: typeof row.limited_use === "string" && row.limited_use.trim() ? row.limited_use.trim() : undefined,
   };
 }
 

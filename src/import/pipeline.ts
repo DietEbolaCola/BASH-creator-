@@ -1,4 +1,5 @@
 import { type Character } from "../model/character";
+import { usedAdvantagesOf } from "../model/advantages";
 import { coerceCharacter } from "./coerce";
 import { importBashcreator, isBashcreatorExport } from "./bashcreator";
 import type { HouseRules } from "../engine/house";
@@ -82,6 +83,9 @@ export function toCharacterFile(character: Character, houseRules: HouseRules) {
     formatVersion: 1 as const,
     exportedAt: new Date().toISOString(),
     houseRules,
-    character,
+    character: {
+      ...character,
+      usedAdvantages: usedAdvantagesOf(character),
+    },
   };
 }

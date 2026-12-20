@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- The Roll Calculator never spends Hero Dice the character does not have. Roll & spend Hero Die and Reroll using Hero Die stay disabled and greyed out at 0 dice, the + stepper stops at the pool, and a free Reroll sits above those spend actions.
+- The sheet shows each advantage and disadvantage with its rules summary. Limited-use advantages such as Never Surrender, Dumb Luck, and Quick-Thinking can be tapped to mark Used, then Reset Issue Uses at the start of a new issue. Used flags travel with JSON export and older saves still load.
+
 ## 0.1.4
 
 - The sheet tracks live Hits and optional Barrier Hits, with quick damage, healing, Full Heal, and Recharge Barrier. The Roll Calculator can apply a roll as healing, damage, or Soak overflow.
