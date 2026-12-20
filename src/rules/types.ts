@@ -47,6 +47,8 @@ export type TraitDef = {
   cost: number;
   hits?: number;
   notes?: string;
+  /** Explicit limited-use tag from the rules file, e.g. once_per_issue. */
+  limitedUse?: string;
 };
 
 export type WeaknessDef = {

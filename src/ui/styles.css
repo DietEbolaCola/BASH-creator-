@@ -46,6 +46,17 @@ body {
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.45);
+}
+.primary:disabled {
+  background: var(--bg-3);
+  color: var(--muted);
+  border-color: var(--line);
+  font-weight: 700;
+}
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 
@@ -438,6 +449,52 @@ textarea { min-height: 96px; resize: vertical; }
   background: color-mix(in srgb, #7eb6ff 28%, var(--bg-2));
 }
 .hero-roll, .apply-roll { padding-top: 4px; }
+.hero-spend-stepper { max-width: 220px; }
+.roll-actions .primary, .roll-actions .ghost { width: 100%; }
+.trait-head { align-items: center; }
+.reset-uses {
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--brass);
+  font-weight: 700;
+}
+.trait-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  min-height: 64px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 12px;
+}
+button.trait-card { cursor: pointer; }
+.trait-card.trackable { min-height: 72px; }
+.trait-card.used {
+  opacity: 0.72;
+}
+.trait-card.used strong { text-decoration: line-through; }
+.trait-title { align-items: center; gap: 8px; }
+.status-pill {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--good);
+}
+.status-pill.used {
+  color: var(--muted);
+  background: var(--bg-3);
+}
+.used-check {
+  color: var(--good);
+  font-weight: 700;
+}
 @media (max-width: 420px) {
   .sheet-hero { grid-template-columns: 88px 1fr; }
   .portrait-frame { width: 88px; height: 112px; }

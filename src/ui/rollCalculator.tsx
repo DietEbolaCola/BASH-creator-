@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { RollTarget } from "../engine/abilities";
 import { netDamage } from "../engine/health";
 import {
@@ -12,7 +12,7 @@ import {
   type ScoredRoll,
 } from "../engine/roll";
 import { artifactsOf, now, type Artifact, type Character } from "../model/character";
-import { barrierOf, heroDiceOf, spendHeroDice } from "../model/play";
+import { barrierOf, canSpendHeroDice, clampHeroDiceToSpend, heroDiceOf, heroDieSpendGuards, spendHeroDice } from "../model/play";
 import { Overlay } from "./bits";
 import { applyBarrierDelta, applyRolledDamage, applyRolledHealing } from "./healthTracker";
 
@@ -115,6 +115,18 @@ export function RollCalculator({
   const amount = customAmount.trim() ? Math.max(0, Math.round(Number(customAmount) || 0)) : scored.total;
   const incomingDamage = Math.max(0, Math.round(Number(incoming) || 0));
   const soakNet = incoming.trim() ? netDamage(incomingDamage, scored.total) : null;
+  const guards = heroDieSpendGuards(available, heroCount);
+
+  useEffect(() => {
+    if (heroCount <= available) return;
+    const clamped = clampHeroDiceToSpend(heroCount, available);
+    setHeroCount(clamped);
+    setGroups((current) => {
+      const withoutHero = current.filter((group) => group.kind !== "hero");
+      if (clamped === 0) return withoutHero;
+      return [...withoutHero, heroGroup(rollHeroDice(cryptoRng(), clamped, heroExplode))];
+    });
+  }, [available, heroCount, heroExplode]);
 
   const remember = (roll: ScoredRoll) => {
     onRecent({
@@ -134,7 +146,8 @@ export function RollCalculator({
 
   const reroll = () => {
     remember(scored);
-    rollFresh(heroCount, heroExplode);
+    rollFresh(clampHeroDiceToSpend(heroCount, available), heroExplode);
+    setApplyNote("Re-rolled. No Hero Dice spent.");
   };
 
   const close = () => {
@@ -143,7 +156,7 @@ export function RollCalculator({
   };
 
   const setHeroSelection = (count: number, explode = heroExplode) => {
-    const nextCount = Math.max(0, count);
+    const nextCount = clampHeroDiceToSpend(count, available);
     setHeroCount(nextCount);
     setHeroExplode(explode);
     const withoutHero = groups.filter((group) => group.kind !== "hero");
@@ -155,34 +168,36 @@ export function RollCalculator({
   };
 
   const spend = (count: number) => {
+    if (!canSpendHeroDice(available, count)) {
+      return { remaining: available, spent: 0, short: true, ok: false };
+    }
     const result = spendHeroDice(available, count);
+    if (!result.ok) return result;
     onChange({ ...character, heroDice: result.remaining, updatedAt: now() });
     return result;
   };
 
   const rollAndSpend = () => {
+    const count = clampHeroDiceToSpend(heroCount, available);
+    if (!guards.canRollAndSpend || !canSpendHeroDice(available, count)) return;
     remember(scored);
-    const count = Math.max(1, heroCount);
     const result = spend(count);
+    if (!result.ok) return;
     setHeroCount(count);
     rollFresh(count, heroExplode);
     setSpentThisRoll(true);
-    setApplyNote(
-      result.short
-        ? `Spent ${result.spent} Hero ${result.spent === 1 ? "Die" : "Dice"}. The pool was short, so track any extra dice by hand.`
-        : `Spent ${count} Hero ${count === 1 ? "Die" : "Dice"}. ${result.remaining} left.`,
-    );
+    setApplyNote(`Spent ${count} Hero ${count === 1 ? "Die" : "Dice"}. ${result.remaining} left.`);
   };
 
   const spendToReroll = () => {
+    if (!guards.canRerollUsingHeroDie || !canSpendHeroDice(available, 1)) return;
     remember(scored);
     const result = spend(1);
-    rollFresh(heroCount, heroExplode);
-    setApplyNote(
-      result.short
-        ? "No Hero Dice left in the pool. Re-rolled anyway so you can track it by hand."
-        : `Spent 1 Hero Die to re-roll. ${result.remaining} left.`,
-    );
+    if (!result.ok) return;
+    const nextCount = clampHeroDiceToSpend(heroCount, result.remaining);
+    setHeroCount(nextCount);
+    rollFresh(nextCount, heroExplode);
+    setApplyNote(`Spent 1 Hero Die to re-roll. ${result.remaining} left.`);
   };
 
   const toggleArtifact = (artifact: Artifact) => {
@@ -230,23 +245,42 @@ export function RollCalculator({
           <h3>Hero Dice</h3>
           <p className="small">
             {available} available
-            {available === 0 ? " · tracking can continue by hand" : ""}
+            {available === 0 ? " · no Hero Dice left to spend" : ""}
             {heroCount > 0 && !spentThisRoll ? " · selected dice are on this roll but not spent yet" : ""}
           </p>
+          <div className="hero-spend-stepper">
+            <div className="stepper roll-stepper" role="group" aria-label="Hero Dice to spend">
+              <button
+                type="button"
+                aria-label="Decrease Hero Dice to spend"
+                disabled={heroCount <= 0}
+                onClick={() => setHeroSelection(heroCount - 1)}
+              >
+                −
+              </button>
+              <span className="stat-value">{heroCount}</span>
+              <button
+                type="button"
+                aria-label="Increase Hero Dice to spend"
+                disabled={guards.plusDisabled}
+                onClick={() => setHeroSelection(heroCount + 1)}
+              >
+                +
+              </button>
+            </div>
+          </div>
           <div className="chips">
-            {Array.from({ length: Math.max(available, heroCount, 0) + 1 }, (_, count) => (
+            {Array.from({ length: available + 1 }, (_, count) => (
               <button
                 key={count}
                 type="button"
                 aria-pressed={heroCount === count}
+                disabled={count > available}
                 onClick={() => setHeroSelection(count)}
               >
                 {count}
               </button>
             ))}
-            <button type="button" onClick={() => setHeroSelection(heroCount + 1)}>
-              +1
-            </button>
           </div>
           <button
             type="button"
@@ -260,12 +294,27 @@ export function RollCalculator({
             </span>
             <span className="switch" data-on={heroExplode ? "true" : "false"} />
           </button>
-          <button type="button" className="primary" onClick={rollAndSpend} disabled={heroCount <= 0 && available <= 0}>
-            Roll & Spend Hero Die
-          </button>
-          <button type="button" className="ghost" onClick={spendToReroll}>
-            Spend 1 Hero Die to Re-roll
-          </button>
+          <div className="stack roll-actions">
+            <button type="button" className="primary" onClick={reroll}>
+              Reroll
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={rollAndSpend}
+              disabled={guards.rollAndSpendDisabled}
+            >
+              Roll & spend Hero Die
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={spendToReroll}
+              disabled={guards.rerollUsingHeroDieDisabled}
+            >
+              Reroll using Hero Die
+            </button>
+          </div>
         </section>
 
         <section className="stack apply-roll">
@@ -395,9 +444,6 @@ export function RollCalculator({
           <ModStepper label="Multiplier mod" value={multiplierMod} onChange={setMultiplierMod} />
           <ModStepper label="Result mod" value={resultMod} onChange={setResultMod} />
         </div>
-        <button type="button" className="primary" onClick={reroll}>
-          Re-roll
-        </button>
         {recent.length ? (
           <div className="stack">
             <h3>Recent rolls</h3>

@@ -117,9 +117,43 @@ export function withPlayDefaults(character: Character, derivedHits: number, star
   };
 }
 
-export function spendHeroDice(available: number, count: number): { remaining: number; spent: number; short: boolean } {
+export function spendHeroDice(
+  available: number,
+  count: number,
+): { remaining: number; spent: number; short: boolean; ok: boolean } {
   const pool = Math.max(0, Math.round(available));
   const want = Math.max(0, Math.round(count));
-  const spent = Math.min(pool, want);
-  return { remaining: pool - spent, spent, short: want > pool };
+  if (want <= 0 || pool < want) {
+    return { remaining: pool, spent: 0, short: want > pool, ok: false };
+  }
+  return { remaining: pool - want, spent: want, short: false, ok: true };
+}
+
+export function clampHeroDiceToSpend(selected: number, available: number): number {
+  const pool = Math.max(0, Math.round(available));
+  const want = Math.max(0, Math.round(selected));
+  return Math.min(want, pool);
+}
+
+export function heroDieSpendGuards(available: number, heroDiceToSpend: number) {
+  const pool = Math.max(0, Math.round(available));
+  const selected = Math.max(0, Math.round(heroDiceToSpend));
+  const canSpendSelected = pool > 0 && selected > 0 && selected <= pool;
+  return {
+    available: pool,
+    selected,
+    clampedSpend: clampHeroDiceToSpend(selected, pool),
+    plusDisabled: pool === 0 || selected >= pool,
+    rollAndSpendDisabled: pool === 0 || selected === 0 || selected > pool,
+    rerollUsingHeroDieDisabled: pool < 1,
+    canRollAndSpend: canSpendSelected,
+    canRerollUsingHeroDie: pool >= 1,
+    canFreeReroll: true,
+  };
+}
+
+export function canSpendHeroDice(available: number, needed: number): boolean {
+  const pool = Math.max(0, Math.round(available));
+  const want = Math.max(0, Math.round(needed));
+  return want > 0 && pool >= want;
 }

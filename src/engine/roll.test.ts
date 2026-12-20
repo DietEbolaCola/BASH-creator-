@@ -162,10 +162,10 @@ describe("artifact dice and modifiers", () => {
     expect(roll.total).toBe(26);
   });
 
-  it("spends Hero Dice from the pool and reports a shortfall", () => {
-    expect(spendHeroDice(3, 2)).toEqual({ remaining: 1, spent: 2, short: false });
-    expect(spendHeroDice(1, 2)).toEqual({ remaining: 0, spent: 1, short: true });
-    expect(spendHeroDice(0, 1)).toEqual({ remaining: 0, spent: 0, short: true });
+  it("spends Hero Dice from the pool and refuses a shortfall", () => {
+    expect(spendHeroDice(3, 2)).toEqual({ remaining: 1, spent: 2, short: false, ok: true });
+    expect(spendHeroDice(1, 2)).toEqual({ remaining: 1, spent: 0, short: true, ok: false });
+    expect(spendHeroDice(0, 1)).toEqual({ remaining: 0, spent: 0, short: true, ok: false });
   });
 
   it("defaults equipped artifacts to active", () => {
