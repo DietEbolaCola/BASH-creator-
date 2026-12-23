@@ -103,6 +103,13 @@ export function sheetRollTargets(character: Character, evaluation: Evaluation, p
       detail: `Soak · x${derived.soak}`,
     },
     {
+      id: "combat-mind-soak",
+      label: "Mind Soak",
+      multiplier: statsNow.Mind,
+      resultBonus: statResultBonus(evaluation, "Mind", play),
+      detail: `Mind Soak · Mind x${statsNow.Mind}`,
+    },
+    {
       id: "combat-priority",
       label: "Priority",
       multiplier: derived.priority,

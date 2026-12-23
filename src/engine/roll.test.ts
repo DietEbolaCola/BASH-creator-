@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { artifactToItem, blankInventoryItem } from "../model/equipment";
 import { blankArtifact } from "../model/character";
+
+function relic(name: string) {
+  return artifactToItem(blankArtifact(name));
+}
 import {
   defaultActiveIds,
   rollAbility,
@@ -77,9 +82,9 @@ describe("BASH UE dice", () => {
 
 describe("artifact dice and modifiers", () => {
   it("rolls artifact +2d6 independently, including when both explode", () => {
-    const blade = blankArtifact("Starblade");
+    const blade = relic("Starblade");
     blade.id = "starblade";
-    blade.bonusDiceCount = 2;
+    blade.effects[0]!.bonusDiceCount = 2;
     const roll = rollAbility(
       settings({
         multiplier: 4,
@@ -104,11 +109,11 @@ describe("artifact dice and modifiers", () => {
   });
 
   it("applies dice, multiplier, and result modifiers", () => {
-    const charm = blankArtifact("Practice Charm");
+    const charm = relic("Practice Charm");
     charm.id = "charm";
-    charm.diceMod = 1;
-    charm.multiplierMod = 1;
-    charm.resultMod = 3;
+    charm.effects[0]!.diceMod = 1;
+    charm.effects[0]!.multiplierMod = 1;
+    charm.effects[0]!.resultMod = 3;
     const rolled = rollAbility(
       settings({
         multiplier: 3,
@@ -169,11 +174,12 @@ describe("artifact dice and modifiers", () => {
   });
 
   it("defaults equipped artifacts to active", () => {
-    const on = blankArtifact("Starblade");
+    const on = relic("Starblade");
     on.id = "on";
-    const off = blankArtifact("Practice Charm");
+    const off = relic("Practice Charm");
     off.id = "off";
     off.equipped = false;
     expect(defaultActiveIds([on, off])).toEqual(["on"]);
+    expect(blankInventoryItem("gear", "Practice Helm").kind).toBe("gear");
   });
 });

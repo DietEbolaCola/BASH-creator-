@@ -6,8 +6,8 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 
 ## What you can do
 
-- Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, artifacts, and review.
-- Tap a stat, power, skill, or combat number on the sheet to roll it with BASH! UE exploding dice. Artifacts are campaign gear at 0 Character Points and can add dice or modifiers to that roll.
+- Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, equipment, and review.
+- Tap a stat, power, skill, or combat number on the sheet to roll it with BASH! UE exploding dice. Equipment is campaign gear at 0 Character Points. Artifacts sit in that inventory, and custom gear can add dice or modifiers to chosen rolls.
 - Flip player-defined condition toggles on the sheet or in the Roll Calculator. Active toggles change stats, derived combat numbers, power levels, and roll modifiers until you turn them off. They do not change the point cost.
 - Track live Hits and optional Barrier Hits on the sheet. Spend Hero Dice from the sheet or from the Roll Calculator. Limited-use advantages can be marked Used during an issue.
 - Add a portrait from a Miraheze or Fandom wiki page, a direct image URL, or a local file stored on the device.
@@ -69,7 +69,7 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak.
 
 ## Known limits
 

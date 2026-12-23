@@ -1,7 +1,8 @@
 import { applyConditions, formatAdjusted } from "../engine/conditions";
 import type { Evaluation, PowerLine } from "../engine/evaluate";
 import { houseSummary, type HouseRules } from "../engine/house";
-import { artifactsOf, type Character } from "../model/character";
+import { type Character } from "../model/character";
+import { effectSummary, equipmentOf } from "../model/equipment";
 import { conditionSummary, conditionsOf } from "../model/conditions";
 import { maxHitsOf } from "../model/play";
 import type { Ruleset } from "../rules/types";
@@ -73,6 +74,7 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
     `Defence ${play.derived.withPowers.defence} (base ${play.derived.base.defence})`,
     `Mental defence ${play.derived.withPowers.mental_defence} (base ${play.derived.base.mental_defence})`,
     `Soak ${play.derived.withPowers.soak} (base ${play.derived.base.soak})`,
+    `Mind Soak ${play.stats.Mind}`,
     `Hits ${character.currentHits ?? shownMax} / ${shownMax}`,
   );
   if (play.anyActive) {
@@ -134,19 +136,23 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
       `${skill.category === "mental" ? "Mental" : "Physical"} ${skill.skill} x${skill.multiplier} · ${skill.slots} slots · ${skill.specialties.join(", ") || "no specialty"}`,
     );
   }
-  const artifacts = artifactsOf(character);
-  lines.push("", "ARTIFACTS", "Campaign Gear · 0 CP");
+  const equipment = equipmentOf(character);
+  lines.push("", "EQUIPMENT", "Campaign Gear · 0 CP");
+  const gear = equipment.filter((item) => item.kind === "gear");
+  const artifacts = equipment.filter((item) => item.kind === "artifact");
+  lines.push("GEAR");
+  if (gear.length === 0) lines.push("None");
+  for (const item of gear) {
+    lines.push(`${item.name.trim() || "Unnamed gear"} — ${item.equipped ? "equipped" : "unequipped"}`);
+    for (const effect of item.effects) lines.push(`  ${effectSummary(effect)}`);
+    if (item.notes.trim()) lines.push(`  ${item.notes.trim()}`);
+  }
+  lines.push("ARTIFACTS");
   if (artifacts.length === 0) lines.push("None");
-  for (const artifact of artifacts) {
-    const bits = [
-      artifact.equipped ? "equipped" : "unequipped",
-      artifact.bonusDiceCount ? `+${artifact.bonusDiceCount}d6${artifact.bonusDiceExplode ? " exploding" : ""}` : "",
-      artifact.diceMod ? `dice ${artifact.diceMod > 0 ? "+" : ""}${artifact.diceMod}` : "",
-      artifact.multiplierMod ? `multiplier ${artifact.multiplierMod > 0 ? "+" : ""}${artifact.multiplierMod}` : "",
-      artifact.resultMod ? `result ${artifact.resultMod > 0 ? "+" : ""}${artifact.resultMod}` : "",
-    ].filter(Boolean);
-    lines.push(`${artifact.name.trim() || "Unnamed artifact"} — ${bits.join(" · ")}`);
-    if (artifact.notes.trim()) lines.push(`  ${artifact.notes.trim()}`);
+  for (const item of artifacts) {
+    lines.push(`${item.name.trim() || "Unnamed artifact"} — ${item.equipped ? "equipped" : "unequipped"}`);
+    for (const effect of item.effects) lines.push(`  ${effectSummary(effect)}`);
+    if (item.notes.trim()) lines.push(`  ${item.notes.trim()}`);
   }
   lines.push("", "MENTAL MALFUNCTION", character.mentalMalfunction.trim() || "None");
   if (character.notes.trim()) lines.push("", "NOTES", character.notes.trim());

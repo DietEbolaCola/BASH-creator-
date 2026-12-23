@@ -46,6 +46,7 @@ export function sampleToCharacter(sample: SampleCharacter): Character {
       physical: sample.skills.physical.map((skill) => ({ ...skill, specialties: [...skill.specialties] })),
     },
     artifacts: [],
+    equipment: [],
     conditions: [],
     createdAt: stamp,
     updatedAt: stamp,

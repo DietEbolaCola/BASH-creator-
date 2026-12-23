@@ -13,7 +13,13 @@ import {
   type DiceGroup,
   type ScoredRoll,
 } from "../engine/roll";
-import { artifactsOf, now, type Artifact, type Character } from "../model/character";
+import { now, type Character } from "../model/character";
+import {
+  equipmentOf,
+  gearModsForRoll,
+  matchingEffects,
+  type InventoryItem,
+} from "../model/equipment";
 import { barrierOf, canSpendHeroDice, clampHeroDiceToSpend, heroDiceOf, heroDieSpendGuards, spendHeroDice } from "../model/play";
 import { rules } from "../rules/load";
 import { Overlay } from "./bits";
@@ -29,15 +35,25 @@ export type RecentRoll = {
   conditions?: string;
 };
 
-function finishGroup(artifact: Artifact, dice: ReturnType<typeof rollArtifactDice>): DiceGroup {
+function finishGroup(item: InventoryItem, dice: ReturnType<typeof rollArtifactDice>): DiceGroup {
   return {
-    id: artifact.id,
-    label: artifact.name.trim() || "Artifact",
+    id: item.id,
+    label: item.name.trim() || (item.kind === "artifact" ? "Artifact" : "Gear"),
     kind: "artifact",
     dice,
     total: dice.reduce((sum, die) => sum + die.value, 0),
     exploded: dice.some((die) => die.exploded),
   };
+}
+
+function bonusDiceFor(item: InventoryItem, rollId: string): { count: number; explode: boolean } {
+  let count = 0;
+  let explode = false;
+  for (const effect of matchingEffects(item, rollId)) {
+    count += effect.bonusDiceCount;
+    explode = explode || effect.bonusDiceExplode;
+  }
+  return { count, explode };
 }
 
 function heroGroup(dice: ReturnType<typeof rollHeroDice>): DiceGroup {
@@ -84,10 +100,10 @@ export function RollCalculator({
   const evaluation = useMemo(() => evaluateCharacter(character, rules, house), [character, house]);
   const play = useMemo(() => applyConditions(character, evaluation, rules), [character, evaluation]);
   const playHits = maxHitsOverride ?? playMaxHits(character, derivedHits, play.derived.withPowers.hits);
-  const artifacts = artifactsOf(character);
+  const artifacts = equipmentOf(character);
   const available = heroDiceOf(character, startingHeroDice);
   const barrier = barrierOf(character);
-  const [activeIds, setActiveIds] = useState(() => defaultActiveIds(artifacts));
+  const [activeIds, setActiveIds] = useState(() => defaultActiveIds(artifacts, target.id));
   const [diceMod, setDiceMod] = useState(0);
   const [multiplierMod, setMultiplierMod] = useState(0);
   const [resultMod, setResultMod] = useState(liveTarget.resultBonus);
@@ -107,11 +123,12 @@ export function RollCalculator({
         label: target.label,
         multiplier: liveTarget.multiplier,
         artifacts,
-        activeArtifactIds: defaultActiveIds(artifacts),
+        activeArtifactIds: defaultActiveIds(artifacts, liveTarget.id),
         diceMod: play.rollMods.diceMod,
         multiplierMod: play.rollMods.multiplierMod,
         resultMod: target.resultBonus + play.rollMods.resultMod,
         heroDiceCount: 0,
+        rollId: liveTarget.id,
       },
       cryptoRng(),
     );
@@ -129,10 +146,25 @@ export function RollCalculator({
       resultMod: resultMod + play.rollMods.resultMod,
       heroDiceCount: heroCount,
       heroDiceExplode: heroExplode,
+      rollId: liveTarget.id,
     }),
     [liveTarget, artifacts, activeIds, diceMod, multiplierMod, resultMod, heroCount, heroExplode, play.rollMods],
   );
   const scored: ScoredRoll = scoreRoll(settings, groups);
+  const gearNote = artifacts
+    .filter((item) => activeIds.includes(item.id))
+    .map((item) => {
+      const mods = gearModsForRoll([item], [item.id], liveTarget.id);
+      const bits = [
+        mods.bonusDice[0] ? `+${mods.bonusDice[0].count}d6` : "",
+        mods.diceMod ? `dice ${mods.diceMod > 0 ? "+" : ""}${mods.diceMod}` : "",
+        mods.multiplierMod ? `x ${mods.multiplierMod > 0 ? "+" : ""}${mods.multiplierMod}` : "",
+        mods.resultMod ? `result ${mods.resultMod > 0 ? "+" : ""}${mods.resultMod}` : "",
+      ].filter(Boolean);
+      return bits.length ? `${item.name.trim() || "Gear"} · ${bits.join(" · ")}` : "";
+    })
+    .filter(Boolean)
+    .join("; ");
   const diceMismatch = scored.zeroRule !== rolledZeroRule;
   const amount = customAmount.trim() ? Math.max(0, Math.round(Number(customAmount) || 0)) : scored.total;
   const incomingDamage = Math.max(0, Math.round(Number(incoming) || 0));
@@ -230,12 +262,13 @@ export function RollCalculator({
     setApplyNote(`Spent 1 Hero Die to re-roll. ${result.remaining} left.`);
   };
 
-  const toggleArtifact = (artifact: Artifact) => {
+  const toggleArtifact = (artifact: InventoryItem) => {
     const turningOn = !activeIds.includes(artifact.id);
     const nextIds = turningOn ? [...activeIds, artifact.id] : activeIds.filter((id) => id !== artifact.id);
     setActiveIds(nextIds);
-    if (turningOn && artifact.bonusDiceCount > 0 && !groups.some((group) => group.id === artifact.id)) {
-      setGroups([...groups, finishGroup(artifact, rollArtifactDice(cryptoRng(), artifact.bonusDiceCount, artifact.bonusDiceExplode))]);
+    const bonus = bonusDiceFor(artifact, liveTarget.id);
+    if (turningOn && bonus.count > 0 && !groups.some((group) => group.id === artifact.id)) {
+      setGroups([...groups, finishGroup(artifact, rollArtifactDice(cryptoRng(), bonus.count, bonus.explode))]);
     }
   };
 
@@ -248,6 +281,7 @@ export function RollCalculator({
           {liveTarget.resultBonus ? ` · result bonus +${liveTarget.resultBonus}` : ""}
         </p>
         {conditionNote ? <p className="small adjusted-banner">Conditions: {conditionNote}</p> : null}
+        {gearNote ? <p className="small adjusted-banner">Gear: {gearNote}</p> : null}
         <p className="roll-total">{scored.total}</p>
         <p className="equation">{scored.equation}</p>
         {scored.zeroRule ? <p className="small">Multiplier 0 rolls 1d6, exploding on 6, and counts as x1.</p> : null}
@@ -445,30 +479,34 @@ export function RollCalculator({
           {applyNote ? <p className="small">{applyNote}</p> : null}
         </section>
 
-        {artifacts.length ? (
+        {artifacts.some((item) => matchingEffects(item, liveTarget.id).length > 0) ? (
           <div className="stack">
-            <h3>Artifacts</h3>
-            {artifacts.map((artifact) => {
-              const on = activeIds.includes(artifact.id);
-              return (
-                <button
-                  key={artifact.id}
-                  type="button"
-                  className="toggle card"
-                  aria-pressed={on}
-                  onClick={() => toggleArtifact(artifact)}
-                >
-                  <span>
-                    <strong>{artifact.name.trim() || "Unnamed artifact"}</strong>
-                    <p className="small muted">
-                      {artifact.equipped ? "Equipped" : "Unequipped"}
-                      {artifact.bonusDiceCount ? ` · +${artifact.bonusDiceCount}d6` : ""}
-                    </p>
-                  </span>
-                  <span className="switch" data-on={on ? "true" : "false"} />
-                </button>
-              );
-            })}
+            <h3>Equipment</h3>
+            {artifacts
+              .filter((item) => matchingEffects(item, liveTarget.id).length > 0)
+              .map((artifact) => {
+                const on = activeIds.includes(artifact.id);
+                const bonus = bonusDiceFor(artifact, liveTarget.id);
+                return (
+                  <button
+                    key={artifact.id}
+                    type="button"
+                    className="toggle card"
+                    aria-pressed={on}
+                    onClick={() => toggleArtifact(artifact)}
+                  >
+                    <span>
+                      <strong>{artifact.name.trim() || (artifact.kind === "artifact" ? "Unnamed artifact" : "Unnamed gear")}</strong>
+                      <p className="small muted">
+                        {artifact.kind === "artifact" ? "Artifact" : "Gear"}
+                        {artifact.equipped ? " · Equipped" : " · Packed"}
+                        {bonus.count ? ` · +${bonus.count}d6` : ""}
+                      </p>
+                    </span>
+                    <span className="switch" data-on={on ? "true" : "false"} />
+                  </button>
+                );
+              })}
           </div>
         ) : null}
         <div className="mod-grid">

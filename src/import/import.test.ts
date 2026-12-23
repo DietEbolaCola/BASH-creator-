@@ -18,6 +18,7 @@ describe("import pipeline", () => {
     expect(result.character.name).toBe("Night Heron");
     expect(result.character.powers).toHaveLength(original.powers.length);
     expect(result.character.artifacts).toEqual([]);
+    expect(result.character.equipment).toEqual([]);
     expect(result.character.conditions).toEqual([]);
     expect(result.character.maxHits).toBeUndefined();
     expect(result.character.currentHits).toBeUndefined();
@@ -32,6 +33,7 @@ describe("import pipeline", () => {
     delete stripped.character.artifacts;
     const restored = importDocument(stripped, rules);
     expect(restored.character.artifacts).toEqual([]);
+    expect(restored.character.equipment).toEqual([]);
     expect(restored.character.heroDice).toBeUndefined();
     expect(restored.character.barrier).toBeUndefined();
     expect(evaluateCharacter(restored.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
@@ -52,8 +54,23 @@ describe("import pipeline", () => {
     const file = toCharacterFile(original, COREBOOK_PRESET);
     const result = importDocument(JSON.parse(JSON.stringify(file)), rules);
     expect(result.character.artifacts).toEqual(original.artifacts);
+    expect(result.character.equipment).toHaveLength(1);
+    expect(result.character.equipment?.[0]).toMatchObject({
+      id: "starblade",
+      name: "Starblade",
+      kind: "artifact",
+      equipped: true,
+      notes: "Practice relic used only in tests.",
+    });
+    expect(result.character.equipment?.[0]?.effects[0]).toMatchObject({
+      targets: ["all"],
+      bonusDiceCount: 2,
+      bonusDiceExplode: true,
+      multiplierMod: 1,
+    });
     expect(evaluateCharacter(result.character, rules, COREBOOK_PRESET).totals.total).toBe(24);
     const text = characterToText(result.character, evaluateCharacter(result.character, rules, COREBOOK_PRESET), COREBOOK_PRESET, rules);
+    expect(text).toContain("EQUIPMENT");
     expect(text).toContain("ARTIFACTS");
     expect(text).toContain("Campaign Gear · 0 CP");
     expect(text).toContain("Starblade");
@@ -143,6 +160,7 @@ describe("import pipeline", () => {
     expect(character.advantages).toHaveLength(7);
     expect(character.disadvantages).toHaveLength(7);
     expect(character.artifacts).toEqual([]);
+    expect(character.equipment).toEqual([]);
 
     const table = evaluateCharacter(character, rules, TABLE_DEFAULTS);
     const costOf = (name: string) => table.powerLines.find((line) => line.name === name)?.cost;

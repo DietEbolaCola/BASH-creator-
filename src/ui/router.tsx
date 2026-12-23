@@ -19,8 +19,11 @@ export function parseHash(hash: string): Route {
   if (path === "/settings") return { name: "settings" };
   if (path === "/import") return { name: "import" };
   const wizard = path.match(/^\/c\/([^/]+)\/edit\/([^/]+)$/);
-  if (wizard && STEPS.some((step) => step.id === wizard[2])) {
-    return { name: "wizard", id: decodeURIComponent(wizard[1]), step: wizard[2] as StepId };
+  if (wizard) {
+    const step = wizard[2] === "artifacts" ? "equipment" : wizard[2];
+    if (STEPS.some((item) => item.id === step)) {
+      return { name: "wizard", id: decodeURIComponent(wizard[1]), step: step as StepId };
+    }
   }
   const sheet = path.match(/^\/c\/([^/]+)\/sheet$/);
   if (sheet) return { name: "sheet", id: decodeURIComponent(sheet[1]) };

@@ -13,7 +13,7 @@ import { toCharacterFile } from "../import/pipeline";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
 import { ThemeButton } from "./bits";
-import { ArtifactList } from "./artifacts";
+import { EquipmentInventory } from "./equipment";
 import { ConditionPanel, LinkedConditionToggles } from "./conditions";
 import { HealthTracker } from "./healthTracker";
 import { HeroDiceControls } from "./heroDice";
@@ -215,7 +215,9 @@ export function SheetScreen({ id }: { id: string }) {
                           ? character.stats.Brawn
                           : key === "ranged"
                             ? character.stats.Agility
-                            : value;
+                            : key === "mind-soak"
+                              ? character.stats.Mind
+                              : value;
               const adjusted = value !== purchasedValue;
               return (
                 <RollTile
@@ -370,8 +372,8 @@ export function SheetScreen({ id }: { id: string }) {
           })}
         </section>
         <section className="card stack">
-          <h2>Artifacts</h2>
-          <ArtifactList character={character} onChange={persist} />
+          <h2>Equipment</h2>
+          <EquipmentInventory character={character} onChange={persist} />
         </section>
         <section className="card stack">
           <h2>Mental malfunction</h2>

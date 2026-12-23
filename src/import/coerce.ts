@@ -10,6 +10,7 @@ import {
   type SkillPick,
 } from "../model/character";
 import { coerceConditions } from "../model/conditions";
+import { artifactsFromEquipment, coerceEquipment, migrateEquipment } from "../model/equipment";
 import type { StatName } from "../rules/types";
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -228,7 +229,12 @@ export function coerceCharacter(value: unknown): Character | null {
       mental: coerceSkills(skills?.mental),
       physical: coerceSkills(skills?.physical),
     },
-    artifacts: coerceArtifacts(row.artifacts),
+    ...(() => {
+      const legacy = coerceArtifacts(row.artifacts);
+      const stored = Array.isArray(row.equipment) ? coerceEquipment(row.equipment) : undefined;
+      const equipment = migrateEquipment({ equipment: stored, artifacts: legacy });
+      return { equipment, artifacts: artifactsFromEquipment(equipment) };
+    })(),
     currentHits,
     maxHits: maxHits != null && maxHits > 0 ? maxHits : undefined,
     barrier,
