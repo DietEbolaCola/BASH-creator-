@@ -64,6 +64,58 @@ export type BarrierState = {
   absorbFirst?: boolean;
 };
 
+export type ConditionMode = "add" | "set";
+
+export type DerivedConditionTarget = "priority" | "defence" | "mental_defence" | "soak" | "hits";
+
+export type RollConditionTarget = "diceMod" | "multiplierMod" | "resultMod";
+
+export type StatConditionEffect = {
+  kind: "stat";
+  target: StatName;
+  mode: ConditionMode;
+  value: number;
+};
+
+export type DerivedConditionEffect = {
+  kind: "derived";
+  target: DerivedConditionTarget;
+  mode: ConditionMode;
+  value: number;
+};
+
+export type PowerConditionEffect = {
+  kind: "power";
+  powerId: string;
+  mode: "add" | "set" | "unavailable";
+  value?: number;
+};
+
+export type RollConditionEffect = {
+  kind: "roll";
+  target: RollConditionTarget;
+  value: number;
+};
+
+export type ConditionEffect =
+  | StatConditionEffect
+  | DerivedConditionEffect
+  | PowerConditionEffect
+  | RollConditionEffect;
+
+/** Play-state switch. Does not change point cost or validation. */
+export type ConditionToggle = {
+  id: string;
+  name: string;
+  active: boolean;
+  notes?: string;
+  effects: ConditionEffect[];
+  /** Toggles that share a non-empty group are mutually exclusive. */
+  group?: string;
+  /** Optional link to one of the character's powers. */
+  powerId?: string;
+};
+
 export type Character = {
   id: string;
   formatVersion: 1;
@@ -97,6 +149,8 @@ export type Character = {
   barrier?: BarrierState;
   /** Remaining Hero Dice this session. Missing values use the starting count from leftover points. */
   heroDice?: number;
+  /** Play-state condition toggles. Missing on older saves. Treat as []. */
+  conditions?: ConditionToggle[];
   createdAt: string;
   updatedAt: string;
 };
@@ -181,6 +235,7 @@ export function createCharacter(rules: Ruleset): Character {
     disadvantages: [],
     skills: { mental: [], physical: [] },
     artifacts: [],
+    conditions: [],
     createdAt: stamp,
     updatedAt: stamp,
   };

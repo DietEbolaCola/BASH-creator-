@@ -106,6 +106,7 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
   "maxHits": 100,
   "barrier": { "enabled": false, "current": 0, "max": 0 },
   "heroDice": 0,
+  "conditions": [],
   "portraitUrl": "",
   "portraitSourceUrl": "",
   "createdAt": "",
@@ -126,6 +127,12 @@ A power instance:
 Play-state fields are optional. Older saves omit them: `maxHits` and `currentHits` default to the derived Hits (100, or 80 with Age (Old)), `heroDice` defaults to the starting Hero Dice from leftover points, and `barrier` stays off unless the character has Force Field or another barrier power. `portraitUrl` falls back to `imageUrl`. A local portrait may be a compressed data URL. Limited-use advantages may store `used: true` on the advantage, or a `usedAdvantages` map keyed by advantage id or name. Older saves and bashcreator.net imports omit both and load as unused.
 
 Advantage and disadvantage summaries in the rules file are short paraphrases. An advantage is trackable on the sheet when its summary, notes, or `limited_use` tag says it is once per issue, per scene, per session, or otherwise once per a named stretch of play.
+
+`conditions` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each condition is a play-state toggle and does not change point cost:
+
+- `id`, `name`, `active` (default `false`)
+- `notes` (optional), `group` (optional; toggles in the same group are mutually exclusive), `powerId` (optional link to a power)
+- `effects[]`: `stat` (Brawn, Agility, or Mind; `add` or `set`), `derived` (Priority, Defence, Mental Defence, Soak, Hits max), `power` (add levels, set level, or unavailable), or `roll` (`diceMod`, `multiplierMod`, `resultMod`)
 
 `artifacts` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each artifact is campaign gear and costs 0 Character Points:
 

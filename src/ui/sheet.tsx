@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { sheetRollTargets, type RollTarget } from "../engine/abilities";
+import { applyConditions, formatAdjusted, playMaxHits } from "../engine/conditions";
 import { evaluateCharacter } from "../engine/evaluate";
 import { houseSummary } from "../engine/house";
 import { slug, type Character } from "../model/character";
@@ -13,6 +14,7 @@ import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
 import { ThemeButton } from "./bits";
 import { ArtifactList } from "./artifacts";
+import { ConditionPanel, LinkedConditionToggles } from "./conditions";
 import { HealthTracker } from "./healthTracker";
 import { HeroDiceControls } from "./heroDice";
 import { PortraitCard } from "./portrait";
@@ -50,9 +52,13 @@ export function SheetScreen({ id }: { id: string }) {
     () => (character ? evaluateCharacter(character, rules, house) : null),
     [character, house],
   );
-  const targets = useMemo(
-    () => (character && evaluation ? sheetRollTargets(character, evaluation) : null),
+  const play = useMemo(
+    () => (character && evaluation ? applyConditions(character, evaluation, rules) : null),
     [character, evaluation],
+  );
+  const targets = useMemo(
+    () => (character && evaluation && play ? sheetRollTargets(character, evaluation, play) : null),
+    [character, evaluation, play],
   );
 
   const persist = (next: Character) => {
@@ -73,7 +79,7 @@ export function SheetScreen({ id }: { id: string }) {
       </div>
     );
   }
-  if (!character || !evaluation || !targets) {
+  if (!character || !evaluation || !play || !targets) {
     return (
       <div className="screen">
         <main className="main muted">Opening the sheet…</main>
@@ -113,8 +119,9 @@ export function SheetScreen({ id }: { id: string }) {
     setStatus(result === "shared" ? "Share sheet opened." : "JSON downloaded.");
   };
 
-  const derived = evaluation.derived.withPowers;
-  const baseDerived = evaluation.derived.base;
+  const derived = play.derived.withPowers;
+  const purchasedDerived = evaluation.derived.withPowers;
+  const playHits = playMaxHits(character, purchasedDerived.hits, derived.hits);
   return (
     <div className="screen">
       <header className="topbar">
@@ -153,16 +160,34 @@ export function SheetScreen({ id }: { id: string }) {
             <span className="small muted">campaign</span>
           </div>
         </div>
-        <HealthTracker character={character} derivedHits={derived.hits} onChange={persist} />
-        <section className="card stack">
+        <HealthTracker
+          character={character}
+          derivedHits={purchasedDerived.hits}
+          maxHitsOverride={playHits}
+          onChange={persist}
+        />
+        <ConditionPanel character={character} onChange={persist} />
+        <section className={`card stack${play.anyActive ? " conditions-live" : ""}`}>
           <h2>Stats</h2>
+          {play.anyActive ? <p className="small adjusted-banner">A condition is on. Adjusted numbers are marked.</p> : null}
           <div className="stat-grid">
-            {targets.stats.map((stat) => (
-              <RollTile key={stat.id} target={stat} value={stat.multiplier} onRoll={setRolling} />
-            ))}
+            {targets.stats.map((stat) => {
+              const name = stat.label as "Brawn" | "Agility" | "Mind";
+              const adjusted = play.statsAdjusted[name];
+              return (
+                <RollTile
+                  key={stat.id}
+                  target={stat}
+                  value={adjusted ? formatAdjusted(play.baseStats[name], play.stats[name]) : stat.multiplier}
+                  note={stat.label}
+                  adjusted={adjusted}
+                  onRoll={setRolling}
+                />
+              );
+            })}
           </div>
         </section>
-        <section className="card stack">
+        <section className={`card stack${play.anyActive ? " conditions-live" : ""}`}>
           <h2>Derived</h2>
           <div className="stat-grid">
             {targets.combat.map((item) => {
@@ -177,81 +202,94 @@ export function SheetScreen({ id }: { id: string }) {
                       : key === "priority"
                         ? derived.priority
                         : item.multiplier;
-              const baseValue =
+              const purchasedValue =
                 key === "defence"
-                  ? baseDerived.defence
+                  ? purchasedDerived.defence
                   : key === "mental"
-                    ? baseDerived.mental_defence
+                    ? purchasedDerived.mental_defence
                     : key === "soak"
-                      ? baseDerived.soak
+                      ? purchasedDerived.soak
                       : key === "priority"
-                        ? baseDerived.priority
-                        : value;
+                        ? purchasedDerived.priority
+                        : key === "melee"
+                          ? character.stats.Brawn
+                          : key === "ranged"
+                            ? character.stats.Agility
+                            : value;
+              const adjusted = value !== purchasedValue;
               return (
                 <RollTile
                   key={item.id}
                   target={item}
-                  value={value}
-                  note={
-                    key === "melee" || key === "ranged"
-                      ? item.detail
-                      : value === baseValue
-                        ? item.label
-                        : `${item.label} · base ${baseValue}`
-                  }
+                  value={adjusted ? formatAdjusted(purchasedValue, value) : value}
+                  note={item.label}
+                  adjusted={adjusted}
                   onRoll={setRolling}
                 />
               );
             })}
-            <div>
-              <b>{character.currentHits ?? derived.hits}</b>
-              <span className="small">Hits · max {character.maxHits ?? derived.hits}</span>
+            <div className={play.derivedAdjusted.hits || playHits !== (character.maxHits ?? purchasedDerived.hits) ? "adjusted" : undefined}>
+              <b>{Math.min(character.currentHits ?? playHits, playHits)}</b>
+              <span className="small">
+                Hits · max {playHits !== purchasedDerived.hits ? formatAdjusted(purchasedDerived.hits, playHits) : playHits}
+              </span>
             </div>
           </div>
-          {evaluation.derived.resultNotes.map((note) => (
+          {play.derived.resultNotes.map((note) => (
             <p key={note} className="small">
               {note}
             </p>
           ))}
         </section>
-        <section className="card stack">
+        <section className={`card stack${play.anyActive ? " conditions-live" : ""}`}>
           <h2>Movement</h2>
           <div className="move-grid">
-            <div>
-              <b>{evaluation.movement.lift}</b>
+            <div className={play.movement.lift !== evaluation.movement.lift ? "adjusted" : undefined}>
+              <b>
+                {play.movement.lift !== evaluation.movement.lift
+                  ? `${evaluation.movement.lift} → ${play.movement.lift}`
+                  : play.movement.lift}
+              </b>
               <span className="small muted">lift</span>
             </div>
-            <div>
-              <b>{evaluation.movement.run}</b>
-              <span className="small muted">run</span>
-            </div>
-            <div>
-              <b>{evaluation.movement.jump}</b>
-              <span className="small muted">jump</span>
-            </div>
-            <div>
-              <b>{evaluation.movement.fly}</b>
-              <span className="small muted">fly</span>
-            </div>
-            <div>
-              <b>{evaluation.movement.climb}</b>
-              <span className="small muted">climb</span>
-            </div>
-            <div>
-              <b>{evaluation.movement.swim}</b>
-              <span className="small muted">swim</span>
-            </div>
+            {(
+              [
+                ["run", play.movement.run, evaluation.movement.run],
+                ["jump", play.movement.jump, evaluation.movement.jump],
+                ["fly", play.movement.fly, evaluation.movement.fly],
+                ["climb", play.movement.climb, evaluation.movement.climb],
+                ["swim", play.movement.swim, evaluation.movement.swim],
+              ] as const
+            ).map(([label, value, purchased]) => (
+              <div key={label} className={value !== purchased ? "adjusted" : undefined}>
+                <b>{value !== purchased ? formatAdjusted(purchased, value) : value}</b>
+                <span className="small muted">{label}</span>
+              </div>
+            ))}
           </div>
         </section>
         <section className="card stack">
           <h2>Powers · {evaluation.totals.powerPoints}</h2>
           {evaluation.powerLines.length === 0 ? <p className="muted">None</p> : null}
-          {evaluation.powerLines.map((power) => (
-            <div key={power.id} className="stack">
-              <PowerRoll powerId={power.id} name={power.name} level={power.fixed ? "" : String(power.level)} targets={targets.powers} onRoll={setRolling} />
+          {evaluation.powerLines.map((power) => {
+            const live = play.powerLines.find((line) => line.id === power.id) ?? power;
+            const unavailable = play.unavailablePowerIds.includes(power.id);
+            const levelChanged = !power.fixed && live.level !== power.level;
+            return (
+            <div key={power.id} className={`stack${unavailable || levelChanged ? " adjusted" : ""}`}>
+              <PowerRoll
+                powerId={power.id}
+                name={power.name}
+                level={power.fixed ? "" : levelChanged ? `${power.level} → ${live.level}` : String(live.level)}
+                targets={targets.powers}
+                unavailable={unavailable}
+                onRoll={setRolling}
+              />
+              <LinkedConditionToggles character={character} powerId={power.id} onChange={persist} />
               <div className="row">
                 <span className="grow small muted">
                   {power.charged ? `${power.cost} ${power.cost === 1 ? "pt" : "pts"}` : `0 (book ${power.bookCost})`}
+                  {unavailable ? " · unavailable" : ""}
                 </span>
               </div>
               {power.note ? <p className="small muted">{power.note}</p> : null}
@@ -279,15 +317,18 @@ export function SheetScreen({ id }: { id: string }) {
                   <PowerRoll
                     powerId={power.child.id}
                     name={`Nested ${power.child.name}`}
-                    level={power.child.fixed ? "" : String(power.child.level)}
+                    level={power.child.fixed ? "" : String((live.child ?? power.child).level)}
                     targets={targets.powers}
+                    unavailable={play.unavailablePowerIds.includes(power.child.id)}
                     onRoll={setRolling}
                   />
+                  <LinkedConditionToggles character={character} powerId={power.child.id} onChange={persist} />
                   <p className="small">{power.child.charged ? `${power.child.cost} pts` : "not charged"}</p>
                 </div>
               ) : null}
             </div>
-          ))}
+            );
+          })}
           {evaluation.shareLines.map((share) => (
             <p key={share.names.join()} className="small">
               {share.names.join(" + ")} share a limitation and cost {share.pairCost} together.
@@ -309,16 +350,19 @@ export function SheetScreen({ id }: { id: string }) {
           <h2>Skills</h2>
           <p className="small muted">
             {evaluation.skillBudget.usedMental + evaluation.skillBudget.usedPhysical} of {evaluation.skillBudget.total} slots
-            · languages {evaluation.languages}
+            · languages {play.languages !== evaluation.languages ? `${evaluation.languages} → ${play.languages}` : play.languages}
           </p>
-          {evaluation.skillLines.map((skill) => {
+          {play.skillLines.map((skill) => {
+            const purchased = evaluation.skillLines.find((item) => item.skill === skill.skill && item.category === skill.category);
             const target = targets.skills.find((item) => item.id === `skill-${skill.category}-${skill.skill}`);
             if (!target) return null;
+            const adjusted = purchased != null && purchased.multiplier !== skill.multiplier;
             return (
-              <button key={target.id} type="button" className="roll-row" onClick={() => setRolling(target)}>
+              <button key={target.id} type="button" className={`roll-row${adjusted ? " adjusted" : ""}`} onClick={() => setRolling(target)}>
                 <strong>{skill.skill}</strong>
                 <span className="muted">
-                  {target.detail} · {skill.slots} {skill.slots === 1 ? "slot" : "slots"} · {skill.specialties.join(", ")}
+                  {adjusted && purchased ? `${purchased.multiplier} → ${skill.multiplier}` : target.detail} · {skill.slots}{" "}
+                  {skill.slots === 1 ? "slot" : "slots"} · {skill.specialties.join(", ")}
                 </span>
                 <span className="tap-cue">Roll</span>
               </button>
@@ -375,7 +419,8 @@ export function SheetScreen({ id }: { id: string }) {
       {rolling ? (
         <RollCalculator
           character={character}
-          derivedHits={derived.hits}
+          derivedHits={purchasedDerived.hits}
+          maxHitsOverride={playHits}
           startingHeroDice={evaluation.totals.heroDice}
           target={rolling}
           recent={recent}
@@ -392,15 +437,22 @@ function RollTile({
   target,
   value,
   note,
+  adjusted,
   onRoll,
 }: {
   target: RollTarget;
   value: number | string;
   note?: string;
+  adjusted?: boolean;
   onRoll: (target: RollTarget) => void;
 }) {
   return (
-    <button type="button" className="roll-tile" onClick={() => onRoll(target)} aria-label={`Roll ${target.label}`}>
+    <button
+      type="button"
+      className={`roll-tile${adjusted ? " adjusted" : ""}`}
+      onClick={() => onRoll(target)}
+      aria-label={`Roll ${target.label}`}
+    >
       <b>{value}</b>
       <span className="small">{note ?? target.label}</span>
       <span className="tap-cue">Roll</span>
@@ -413,19 +465,22 @@ function PowerRoll({
   name,
   level,
   targets,
+  unavailable,
   onRoll,
 }: {
   powerId: string;
   name: string;
   level: string;
   targets: RollTarget[];
+  unavailable?: boolean;
   onRoll: (target: RollTarget) => void;
 }) {
   const target = targets.find((item) => item.id === `power-${powerId}`);
-  if (!target) {
+  if (!target || unavailable) {
     return (
       <strong>
         {name} {level}
+        {unavailable ? " · unavailable" : ""}
       </strong>
     );
   }

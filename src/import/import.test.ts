@@ -18,6 +18,7 @@ describe("import pipeline", () => {
     expect(result.character.name).toBe("Night Heron");
     expect(result.character.powers).toHaveLength(original.powers.length);
     expect(result.character.artifacts).toEqual([]);
+    expect(result.character.conditions).toEqual([]);
     expect(result.character.maxHits).toBeUndefined();
     expect(result.character.currentHits).toBeUndefined();
     expect(result.houseRules).toEqual(COREBOOK_PRESET);

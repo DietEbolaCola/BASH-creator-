@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- The sheet and Roll Calculator have player-defined condition toggles. Flip one before a roll to apply stat, combat, power, or roll changes. Independent toggles stack. Toggles in the same group are exclusive. Boost can pre-fill a toggle and stays off until you turn it on. Conditions do not change point cost. Older saves and bashcreator.net imports load with no toggles.
+
 ## 0.1.5
 
 - The Roll Calculator never spends Hero Dice the character does not have. Roll & spend Hero Die and Reroll using Hero Die stay disabled and greyed out at 0 dice, the + stepper stops at the pool, and a free Reroll sits above those spend actions.

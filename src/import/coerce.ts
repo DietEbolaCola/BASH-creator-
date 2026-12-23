@@ -9,6 +9,7 @@ import {
   type PowerInstance,
   type SkillPick,
 } from "../model/character";
+import { coerceConditions } from "../model/conditions";
 import type { StatName } from "../rules/types";
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -232,6 +233,7 @@ export function coerceCharacter(value: unknown): Character | null {
     maxHits: maxHits != null && maxHits > 0 ? maxHits : undefined,
     barrier,
     heroDice: heroDice != null && heroDice >= 0 ? heroDice : undefined,
+    conditions: coerceConditions(row.conditions),
     createdAt: text(row.createdAt, stamp),
     updatedAt: text(row.updatedAt, stamp),
   };

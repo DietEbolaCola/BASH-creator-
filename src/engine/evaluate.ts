@@ -582,8 +582,94 @@ function formatLift(pounds: number): string {
   return `${text} tons`;
 }
 
-function skillMultiplier(stat: number, slots: number, specialties: number): number {
+export function skillMultiplier(stat: number, slots: number, specialties: number): number {
   return stat + slots - specialties;
+}
+
+export function walkPowerLines(lines: PowerLine[], fn: (line: PowerLine) => void) {
+  walk(lines, fn);
+}
+
+export function resultNotesFromPowers(powerLines: PowerLine[]): string[] {
+  const resultNotes: string[] = [];
+  walk(powerLines, (line) => {
+    if (line.name === "Heightened" && line.stat) {
+      resultNotes.push(`Heightened ${line.stat}: +3 to the result of ${line.stat} rolls.`);
+    }
+    if (line.name === "Growing") {
+      resultNotes.push(`Growing ${line.level}: +${line.level * 5} to the result of Brawn rolls.`);
+    }
+  });
+  return resultNotes;
+}
+
+export function computeDerivedBundle(
+  stats: Record<StatName, number>,
+  powerLines: PowerLine[],
+  options: {
+    ageOld: boolean;
+    liftByBrawn: Record<number, number>;
+    humanities?: { specialties: string[] };
+  },
+): {
+  derived: { base: DerivedStats; withPowers: DerivedStats; resultNotes: string[] };
+  movement: MovementStats;
+  languages: number;
+} {
+  const agility = stats.Agility;
+  const brawn = stats.Brawn;
+  const mind = stats.Mind;
+  const superSpeed = maxLevel(powerLines, "Super Speed");
+  const speedBonus = superSpeed === 5 ? 2 : superSpeed === 3 ? 1 : 0;
+  const danger = hasPower(powerLines, "Danger Sense") ? 2 : 0;
+  let fast = 0;
+  walk(powerLines, (line) => {
+    if (line.name === "Martial Arts Mastery" && line.styles.includes("Fast")) fast = 1;
+  });
+  const hits = options.ageOld ? 80 : 100;
+  const withPowers: DerivedStats = {
+    priority: agility + speedBonus + danger + fast,
+    defence: agility + maxLevel(powerLines, "Deflect") + danger,
+    mental_defence: mind + 2 * maxLevel(powerLines, "Mind Shield"),
+    soak: brawn + maxLevel(powerLines, "Armor"),
+    hits,
+  };
+  const base: DerivedStats = {
+    priority: agility,
+    defence: agility,
+    mental_defence: mind,
+    soak: brawn,
+    hits,
+  };
+  const liftBase = options.liftByBrawn[brawn] ?? 0;
+  let heightenedBrawn = false;
+  walk(powerLines, (line) => {
+    if (line.name === "Heightened" && line.stat === "Brawn") heightenedBrawn = true;
+  });
+  let lift = liftBase * (heightenedBrawn ? 3 : 1);
+  const shrink = maxLevel(powerLines, "Shrinking");
+  if (shrink > 0) lift = lift / (2 * shrink);
+  const superRunning = hasPower(powerLines, "Super Running") ? maxLevel(powerLines, "Super Running") : null;
+  const fleet = hasPower(powerLines, "Fleet of Foot");
+  const run =
+    superRunning != null ? agility * (3 + superRunning) : fleet ? agility * 4 : Math.max(1, agility * 3);
+  const superJump = hasPower(powerLines, "Super Jump");
+  let jump = brawn ** 2 * (superJump ? 10 : 1);
+  if (fleet && !superJump) jump += 1;
+  const superSwim = hasPower(powerLines, "Super Swimming") ? maxLevel(powerLines, "Super Swimming") : null;
+  const swim = superSwim != null ? brawn * (1 + superSwim) : brawn;
+  const clinging = hasPower(powerLines, "Clinging");
+  const climb = clinging ? run : brawn;
+  const fly = hasPower(powerLines, "Flight") ? 5 * maxLevel(powerLines, "Flight") : 0;
+  const humanities = options.humanities;
+  const languages = humanities
+    ? mind * (humanities.specialties.includes("Foreign Cultures") ? 3 : 2)
+    : mind;
+  return {
+    derived: { base, withPowers, resultNotes: resultNotesFromPowers(powerLines) },
+    movement: { lift: formatLift(lift), run, jump, climb, swim, fly },
+    languages,
+  };
 }
 
 export function evaluateCharacter(character: Character, rules: Ruleset, house: HouseRules): Evaluation {
@@ -847,61 +933,12 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
   const total = statPoints + powerPoints - weaknessRefund;
   const heroPoints = Math.max(0, campaign - total);
   const setbacks = Math.max(0, total - campaign);
-  const agility = character.stats.Agility;
-  const brawn = character.stats.Brawn;
-  const mind = character.stats.Mind;
-  const superSpeed = maxLevel(powerLines, "Super Speed");
-  const speedBonus = superSpeed === 5 ? 2 : superSpeed === 3 ? 1 : 0;
-  const danger = hasPower(powerLines, "Danger Sense") ? 2 : 0;
-  let fast = 0;
-  walk(powerLines, (line) => {
-    if (line.name === "Martial Arts Mastery" && line.styles.includes("Fast")) fast = 1;
-  });
-  const hits = hasDisadvantage("Age (Old)") ? 80 : 100;
-  const withPowers: DerivedStats = {
-    priority: agility + speedBonus + danger + fast,
-    defence: agility + maxLevel(powerLines, "Deflect") + danger,
-    mental_defence: mind + 2 * maxLevel(powerLines, "Mind Shield"),
-    soak: brawn + maxLevel(powerLines, "Armor"),
-    hits,
-  };
-  const base: DerivedStats = {
-    priority: agility,
-    defence: agility,
-    mental_defence: mind,
-    soak: brawn,
-    hits,
-  };
-  const resultNotes: string[] = [];
-  walk(powerLines, (line) => {
-    if (line.name === "Heightened" && line.stat) {
-      resultNotes.push(`Heightened ${line.stat}: +3 to the result of ${line.stat} rolls.`);
-    }
-    if (line.name === "Growing") {
-      resultNotes.push(`Growing ${line.level}: +${line.level * 5} to the result of Brawn rolls.`);
-    }
-  });
-  const liftBase = rules.liftByBrawn[brawn] ?? 0;
-  const heightenedBrawn = everyPower.some((power) => power.name === "Heightened" && power.stat === "Brawn");
-  let lift = liftBase * (heightenedBrawn ? 3 : 1);
-  const shrink = maxLevel(powerLines, "Shrinking");
-  if (shrink > 0) lift = lift / (2 * shrink);
-  const superRunning = hasPower(powerLines, "Super Running") ? maxLevel(powerLines, "Super Running") : null;
-  const fleet = hasPower(powerLines, "Fleet of Foot");
-  const run =
-    superRunning != null ? agility * (3 + superRunning) : fleet ? agility * 4 : Math.max(1, agility * 3);
-  const superJump = hasPower(powerLines, "Super Jump");
-  let jump = brawn ** 2 * (superJump ? 10 : 1);
-  if (fleet && !superJump) jump += 1;
-  const superSwim = hasPower(powerLines, "Super Swimming") ? maxLevel(powerLines, "Super Swimming") : null;
-  const swim = superSwim != null ? brawn * (1 + superSwim) : brawn;
-  const clinging = hasPower(powerLines, "Clinging");
-  const climb = clinging ? run : brawn;
-  const fly = hasPower(powerLines, "Flight") ? 5 * maxLevel(powerLines, "Flight") : 0;
   const humanities = character.skills.mental.find((skill) => skill.skill === "Humanities");
-  const languages = humanities
-    ? mind * (humanities.specialties.includes("Foreign Cultures") ? 3 : 2)
-    : mind;
+  const play = computeDerivedBundle(character.stats, powerLines, {
+    ageOld: hasDisadvantage("Age (Old)"),
+    liftByBrawn: rules.liftByBrawn,
+    humanities,
+  });
 
   return {
     totals: {
@@ -923,9 +960,9 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
     weaknessLines,
     skillBudget,
     skillLines,
-    derived: { base, withPowers, resultNotes },
-    movement: { lift: formatLift(lift), run, jump, climb, swim, fly },
-    languages,
+    derived: play.derived,
+    movement: play.movement,
+    languages: play.languages,
     issues,
   };
 }

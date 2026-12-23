@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import type { RollTarget } from "../engine/abilities";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { sheetRollTargets, type RollTarget } from "../engine/abilities";
+import { applyConditions, conditionRollNote, playMaxHits } from "../engine/conditions";
+import { evaluateCharacter } from "../engine/evaluate";
 import { netDamage } from "../engine/health";
 import {
   cryptoRng,
@@ -13,14 +15,18 @@ import {
 } from "../engine/roll";
 import { artifactsOf, now, type Artifact, type Character } from "../model/character";
 import { barrierOf, canSpendHeroDice, clampHeroDiceToSpend, heroDiceOf, heroDieSpendGuards, spendHeroDice } from "../model/play";
+import { rules } from "../rules/load";
 import { Overlay } from "./bits";
+import { ConditionPanel } from "./conditions";
 import { applyBarrierDelta, applyRolledDamage, applyRolledHealing } from "./healthTracker";
+import { useHouse } from "./houseContext";
 
 export type RecentRoll = {
   id: string;
   label: string;
   total: number;
   equation: string;
+  conditions?: string;
 };
 
 function finishGroup(artifact: Artifact, dice: ReturnType<typeof rollArtifactDice>): DiceGroup {
@@ -45,9 +51,17 @@ function heroGroup(dice: ReturnType<typeof rollHeroDice>): DiceGroup {
   };
 }
 
+function findTarget(character: Character, house: ReturnType<typeof useHouse>["house"], targetId: string, fallback: RollTarget): RollTarget {
+  const evaluation = evaluateCharacter(character, rules, house);
+  const play = applyConditions(character, evaluation, rules);
+  const targets = sheetRollTargets(character, evaluation, play);
+  return [...targets.stats, ...targets.combat, ...targets.powers, ...targets.skills].find((item) => item.id === targetId) ?? fallback;
+}
+
 export function RollCalculator({
   character,
   derivedHits,
+  maxHitsOverride,
   startingHeroDice,
   target,
   recent,
@@ -57,6 +71,7 @@ export function RollCalculator({
 }: {
   character: Character;
   derivedHits: number;
+  maxHitsOverride?: number;
   startingHeroDice: number;
   target: RollTarget;
   recent: RecentRoll[];
@@ -64,17 +79,24 @@ export function RollCalculator({
   onChange: (character: Character) => void;
   onClose: () => void;
 }) {
+  const { house } = useHouse();
+  const liveTarget = findTarget(character, house, target.id, target);
+  const evaluation = useMemo(() => evaluateCharacter(character, rules, house), [character, house]);
+  const play = useMemo(() => applyConditions(character, evaluation, rules), [character, evaluation]);
+  const playHits = maxHitsOverride ?? playMaxHits(character, derivedHits, play.derived.withPowers.hits);
   const artifacts = artifactsOf(character);
   const available = heroDiceOf(character, startingHeroDice);
   const barrier = barrierOf(character);
   const [activeIds, setActiveIds] = useState(() => defaultActiveIds(artifacts));
   const [diceMod, setDiceMod] = useState(0);
   const [multiplierMod, setMultiplierMod] = useState(0);
-  const [resultMod, setResultMod] = useState(target.resultBonus);
+  const [resultMod, setResultMod] = useState(liveTarget.resultBonus);
+  const lastResultBonus = useRef(liveTarget.resultBonus);
   const [heroCount, setHeroCount] = useState(0);
   const [heroExplode, setHeroExplode] = useState(false);
   const [spentThisRoll, setSpentThisRoll] = useState(false);
-  const [rolledZeroRule, setRolledZeroRule] = useState(target.multiplier <= 0);
+  const [rolledZeroRule, setRolledZeroRule] = useState(liveTarget.multiplier <= 0);
+  const conditionNote = conditionRollNote(play);
   const [customAmount, setCustomAmount] = useState("");
   const [incoming, setIncoming] = useState("");
   const [overheal, setOverheal] = useState(false);
@@ -83,12 +105,12 @@ export function RollCalculator({
     const rolled = rollAbility(
       {
         label: target.label,
-        multiplier: target.multiplier,
+        multiplier: liveTarget.multiplier,
         artifacts,
         activeArtifactIds: defaultActiveIds(artifacts),
-        diceMod: 0,
-        multiplierMod: 0,
-        resultMod: target.resultBonus,
+        diceMod: play.rollMods.diceMod,
+        multiplierMod: play.rollMods.multiplierMod,
+        resultMod: target.resultBonus + play.rollMods.resultMod,
         heroDiceCount: 0,
       },
       cryptoRng(),
@@ -98,17 +120,17 @@ export function RollCalculator({
 
   const settings = useMemo(
     () => ({
-      label: target.label,
-      multiplier: target.multiplier,
+      label: liveTarget.label,
+      multiplier: liveTarget.multiplier,
       artifacts,
       activeArtifactIds: activeIds,
-      diceMod,
-      multiplierMod,
-      resultMod,
+      diceMod: diceMod + play.rollMods.diceMod,
+      multiplierMod: multiplierMod + play.rollMods.multiplierMod,
+      resultMod: resultMod + play.rollMods.resultMod,
       heroDiceCount: heroCount,
       heroDiceExplode: heroExplode,
     }),
-    [target, artifacts, activeIds, diceMod, multiplierMod, resultMod, heroCount, heroExplode],
+    [liveTarget, artifacts, activeIds, diceMod, multiplierMod, resultMod, heroCount, heroExplode, play.rollMods],
   );
   const scored: ScoredRoll = scoreRoll(settings, groups);
   const diceMismatch = scored.zeroRule !== rolledZeroRule;
@@ -133,9 +155,17 @@ export function RollCalculator({
       id: `${Date.now()}-${roll.total}`,
       label: roll.label,
       total: roll.total,
-      equation: roll.equation,
+      equation: conditionNote ? `${roll.equation} · ${conditionNote}` : roll.equation,
+      conditions: conditionNote || undefined,
     });
   };
+
+  useEffect(() => {
+    const previous = lastResultBonus.current;
+    if (previous === liveTarget.resultBonus) return;
+    setResultMod((current) => current - previous + liveTarget.resultBonus);
+    lastResultBonus.current = liveTarget.resultBonus;
+  }, [liveTarget.resultBonus]);
 
   const rollFresh = (count: number, explode: boolean) => {
     const next = rollAbility({ ...settings, heroDiceCount: count, heroDiceExplode: explode }, cryptoRng());
@@ -212,10 +242,12 @@ export function RollCalculator({
   return (
     <Overlay title={target.label} onClose={close}>
       <div className="stack roll-calc">
+        <ConditionPanel character={character} onChange={onChange} compact />
         <p className="small muted">
-          {target.detail}
-          {target.resultBonus ? ` · result bonus +${target.resultBonus}` : ""}
+          {liveTarget.detail}
+          {liveTarget.resultBonus ? ` · result bonus +${liveTarget.resultBonus}` : ""}
         </p>
+        {conditionNote ? <p className="small adjusted-banner">Conditions: {conditionNote}</p> : null}
         <p className="roll-total">{scored.total}</p>
         <p className="equation">{scored.equation}</p>
         {scored.zeroRule ? <p className="small">Multiplier 0 rolls 1d6, exploding on 6, and counts as x1.</p> : null}
@@ -347,7 +379,7 @@ export function RollCalculator({
               type="button"
               className="primary grow"
               onClick={() => {
-                onChange(applyRolledHealing(character, derivedHits, amount, overheal));
+                onChange(applyRolledHealing(character, derivedHits, amount, overheal, playHits));
                 setApplyNote(`Healed ${amount} Hits.`);
               }}
             >
@@ -358,7 +390,7 @@ export function RollCalculator({
             type="button"
             className="ghost"
             onClick={() => {
-              onChange(applyRolledDamage(character, derivedHits, amount));
+              onChange(applyRolledDamage(character, derivedHits, amount, playHits));
               setApplyNote(`Applied ${amount} damage.`);
             }}
           >
@@ -379,7 +411,7 @@ export function RollCalculator({
               type="button"
               className="ghost"
               onClick={() => {
-                onChange(applyRolledDamage(character, derivedHits, soakNet));
+                onChange(applyRolledDamage(character, derivedHits, soakNet, playHits));
                 setApplyNote(`Incoming ${incomingDamage} − soak ${scored.total} = ${soakNet} damage.`);
               }}
             >
@@ -392,7 +424,7 @@ export function RollCalculator({
                 type="button"
                 className="ghost grow"
                 onClick={() => {
-                  onChange(applyBarrierDelta(character, derivedHits, amount));
+                  onChange(applyBarrierDelta(character, derivedHits, amount, playHits));
                   setApplyNote(`Restored ${amount} Barrier Hits.`);
                 }}
               >
@@ -402,7 +434,7 @@ export function RollCalculator({
                 type="button"
                 className="ghost grow"
                 onClick={() => {
-                  onChange(applyBarrierDelta(character, derivedHits, -amount));
+                  onChange(applyBarrierDelta(character, derivedHits, -amount, playHits));
                   setApplyNote(`Drained ${amount} Barrier Hits.`);
                 }}
               >
@@ -451,6 +483,7 @@ export function RollCalculator({
               <p key={item.id} className="small">
                 <strong>{item.label}</strong> {item.total}
                 <span className="muted"> · {item.equation}</span>
+                {item.conditions ? <span className="muted"> · {item.conditions}</span> : null}
               </p>
             ))}
           </div>

@@ -114,6 +114,7 @@ export function withPlayDefaults(character: Character, derivedHits: number, star
     barrier,
     portraitUrl: portraitUrl || character.portraitUrl,
     imageUrl: character.imageUrl || portraitUrl,
+    conditions: character.conditions ?? [],
   };
 }
 

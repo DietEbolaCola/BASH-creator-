@@ -9,6 +9,7 @@ import { PowersStep } from "./powers";
 import { go } from "./router";
 import { SkillStep, TraitStep, WeaknessStep } from "./traits";
 import { ArtifactList } from "./artifacts";
+import { ConditionPanel } from "./conditions";
 
 export function Wizard({ id, step }: { id: string; step: StepId }) {
   const { house } = useHouse();
@@ -89,7 +90,12 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
       <main className="main">
         {step === "concept" ? <ConceptStep character={character} onChange={setCharacter} /> : null}
         {step === "stats" ? <StatsStep character={character} onChange={setCharacter} /> : null}
-        {step === "powers" ? <PowersStep character={character} onChange={setCharacter} /> : null}
+        {step === "powers" ? (
+          <div className="stack">
+            <PowersStep character={character} onChange={setCharacter} />
+            <ConditionPanel character={character} onChange={setCharacter} />
+          </div>
+        ) : null}
         {step === "advantages" ? <TraitStep kind="advantages" character={character} onChange={setCharacter} /> : null}
         {step === "disadvantages" ? (
           <TraitStep kind="disadvantages" character={character} onChange={setCharacter} />
@@ -97,7 +103,7 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
         {step === "weaknesses" ? <WeaknessStep character={character} onChange={setCharacter} /> : null}
         {step === "skills" ? <SkillStep character={character} onChange={setCharacter} /> : null}
         {step === "artifacts" ? <ArtifactList character={character} onChange={setCharacter} /> : null}
-        {step === "review" ? <ReviewStep character={character} /> : null}
+        {step === "review" ? <ReviewStep character={character} onChange={setCharacter} /> : null}
       </main>
       {issuesOpen ? (
         <Overlay title="Checks" onClose={() => setIssuesOpen(false)}>
@@ -241,12 +247,13 @@ function StatsStep({ character, onChange }: { character: Character; onChange: (c
   );
 }
 
-function ReviewStep({ character }: { character: Character }) {
+function ReviewStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   const { house } = useHouse();
   const evaluation = evaluateCharacter(character, rules, house);
   return (
     <div className="stack">
       <p className="muted small">Saved on this device whenever you change something.</p>
+      <ConditionPanel character={character} onChange={onChange} />
       <article className="card stack">
         <h2>{character.name.trim() || "Unnamed"}</h2>
         <p>{character.concept || "No concept yet."}</p>
