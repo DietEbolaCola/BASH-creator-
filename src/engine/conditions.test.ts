@@ -34,7 +34,7 @@ function withToggle(character: Character, toggle: ConditionToggle): Character {
 describe("condition toggles", () => {
   it("adds and sets stats without changing point cost", () => {
     const character = hero();
-    const add = blankCondition("Surge");
+    const add = blankCondition("Practice boost");
     add.active = true;
     add.effects = [{ kind: "stat", target: "Agility", mode: "add", value: 2 }];
     const set = blankCondition("Focus");
@@ -182,7 +182,7 @@ describe("condition toggles", () => {
 
   it("round-trips conditions in JSON and loads older saves without them", () => {
     const original = sampleToCharacter(rules.samples[0]);
-    const toggle = blankCondition("Practice surge");
+    const toggle = blankCondition("Practice form");
     toggle.notes = "while the sample visor is down";
     toggle.group = "form";
     toggle.effects = [
