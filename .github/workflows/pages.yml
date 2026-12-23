@@ -34,8 +34,8 @@ jobs:
           VITE_BASE_PATH: /BASH-creator-/
           VITE_PASSWORD_GATE: "false"
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
