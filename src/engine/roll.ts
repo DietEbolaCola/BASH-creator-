@@ -1,4 +1,5 @@
-import type { Artifact } from "../model/character";
+import type { InventoryItem } from "../model/equipment";
+import { defaultActiveGearIds, gearModsForRoll } from "../model/equipment";
 
 export type Rng = () => number;
 
@@ -19,11 +20,13 @@ export type DiceGroup = {
 export type RollSettings = {
   label: string;
   multiplier: number;
-  artifacts: Artifact[];
+  artifacts: InventoryItem[];
   activeArtifactIds: string[];
   diceMod: number;
   multiplierMod: number;
   resultMod: number;
+  /** Current roll id, used to apply targeted gear effects. */
+  rollId?: string;
   /** Hero Dice spent on this roll. Each die adds +1d6 to the base pool before multiplying. */
   heroDiceCount?: number;
   /** When true, each Hero Die explodes on 6. Default false: a flat +1d6. */
@@ -165,20 +168,17 @@ export function rollArtifactDice(rng: Rng, count: number, explode: boolean): Die
   return dice;
 }
 
-export function activeArtifacts(artifacts: Artifact[], activeIds: string[]): Artifact[] {
+export function activeArtifacts(artifacts: InventoryItem[], activeIds: string[]): InventoryItem[] {
   const wanted = new Set(activeIds);
   return artifacts.filter((artifact) => wanted.has(artifact.id));
 }
 
-export function artifactMods(artifacts: Artifact[]): { diceMod: number; multiplierMod: number; resultMod: number } {
-  return artifacts.reduce(
-    (sum, artifact) => ({
-      diceMod: sum.diceMod + artifact.diceMod,
-      multiplierMod: sum.multiplierMod + artifact.multiplierMod,
-      resultMod: sum.resultMod + artifact.resultMod,
-    }),
-    { diceMod: 0, multiplierMod: 0, resultMod: 0 },
-  );
+export function artifactMods(
+  artifacts: InventoryItem[],
+  rollId?: string,
+): { diceMod: number; multiplierMod: number; resultMod: number } {
+  const mods = gearModsForRoll(artifacts, artifacts.map((item) => item.id), rollId);
+  return { diceMod: mods.diceMod, multiplierMod: mods.multiplierMod, resultMod: mods.resultMod };
 }
 
 export function formatDice(dice: DieChip[]): string {
@@ -203,7 +203,7 @@ function signed(value: number): string {
 
 export function scoreRoll(settings: RollSettings, groups: DiceGroup[]): ScoredRoll {
   const active = activeArtifacts(settings.artifacts, settings.activeArtifactIds);
-  const fromGear = artifactMods(active);
+  const fromGear = artifactMods(active, settings.rollId);
   const diceMod = settings.diceMod + fromGear.diceMod;
   const multiplierMod = settings.multiplierMod + fromGear.multiplierMod;
   const resultMod = settings.resultMod + fromGear.resultMod;
@@ -236,20 +236,20 @@ export function scoreRoll(settings: RollSettings, groups: DiceGroup[]): ScoredRo
 
 export function rollAbility(settings: RollSettings, rng: Rng): ScoredRoll {
   const active = activeArtifacts(settings.artifacts, settings.activeArtifactIds);
-  const fromGear = artifactMods(active);
+  const fromGear = gearModsForRoll(active, settings.activeArtifactIds, settings.rollId);
   const effectiveMultiplier = settings.multiplier + settings.multiplierMod + fromGear.multiplierMod;
   const baseDice = effectiveMultiplier <= 0 ? rollExploding1d6(rng) : rollExploding2d6(rng);
   const groups: DiceGroup[] = [finishGroup("base", "Base", "base", baseDice)];
   const heroDice = rollHeroDice(rng, settings.heroDiceCount ?? 0, settings.heroDiceExplode === true);
   if (heroDice.length > 0) groups.push(finishGroup("hero", "Hero Dice", "hero", heroDice));
-  for (const artifact of active) {
-    const dice = rollArtifactDice(rng, artifact.bonusDiceCount, artifact.bonusDiceExplode);
+  for (const bonus of fromGear.bonusDice) {
+    const dice = rollArtifactDice(rng, bonus.count, bonus.explode);
     if (dice.length === 0) continue;
-    groups.push(finishGroup(artifact.id, artifact.name.trim() || "Artifact", "artifact", dice));
+    groups.push(finishGroup(bonus.id, bonus.name, "artifact", dice));
   }
   return scoreRoll(settings, groups);
 }
 
-export function defaultActiveIds(artifacts: Artifact[]): string[] {
-  return artifacts.filter((artifact) => artifact.equipped).map((artifact) => artifact.id);
+export function defaultActiveIds(artifacts: InventoryItem[], rollId?: string): string[] {
+  return defaultActiveGearIds(artifacts, rollId);
 }

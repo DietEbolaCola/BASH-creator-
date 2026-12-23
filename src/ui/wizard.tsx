@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { evaluateCharacter } from "../engine/evaluate";
-import { STEPS, artifactsOf, now, type Character, type StepId } from "../model/character";
+import { STEPS, now, type Character, type StepId } from "../model/character";
+import { equipmentOf } from "../model/equipment";
 import { rules } from "../rules/load";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { IssueList, NumberStepper, Overlay, PointsBar, ThemeButton } from "./bits";
@@ -8,7 +9,8 @@ import { useHouse } from "./houseContext";
 import { PowersStep } from "./powers";
 import { go } from "./router";
 import { SkillStep, TraitStep, WeaknessStep } from "./traits";
-import { ArtifactList } from "./artifacts";
+import { EquipmentInventory } from "./equipment";
+import { ConditionPanel } from "./conditions";
 
 export function Wizard({ id, step }: { id: string; step: StepId }) {
   const { house } = useHouse();
@@ -89,15 +91,20 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
       <main className="main">
         {step === "concept" ? <ConceptStep character={character} onChange={setCharacter} /> : null}
         {step === "stats" ? <StatsStep character={character} onChange={setCharacter} /> : null}
-        {step === "powers" ? <PowersStep character={character} onChange={setCharacter} /> : null}
+        {step === "powers" ? (
+          <div className="stack">
+            <PowersStep character={character} onChange={setCharacter} />
+            <ConditionPanel character={character} onChange={setCharacter} />
+          </div>
+        ) : null}
         {step === "advantages" ? <TraitStep kind="advantages" character={character} onChange={setCharacter} /> : null}
         {step === "disadvantages" ? (
           <TraitStep kind="disadvantages" character={character} onChange={setCharacter} />
         ) : null}
         {step === "weaknesses" ? <WeaknessStep character={character} onChange={setCharacter} /> : null}
         {step === "skills" ? <SkillStep character={character} onChange={setCharacter} /> : null}
-        {step === "artifacts" ? <ArtifactList character={character} onChange={setCharacter} /> : null}
-        {step === "review" ? <ReviewStep character={character} /> : null}
+        {step === "equipment" ? <EquipmentInventory character={character} onChange={setCharacter} /> : null}
+        {step === "review" ? <ReviewStep character={character} onChange={setCharacter} /> : null}
       </main>
       {issuesOpen ? (
         <Overlay title="Checks" onClose={() => setIssuesOpen(false)}>
@@ -241,12 +248,13 @@ function StatsStep({ character, onChange }: { character: Character; onChange: (c
   );
 }
 
-function ReviewStep({ character }: { character: Character }) {
+function ReviewStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   const { house } = useHouse();
   const evaluation = evaluateCharacter(character, rules, house);
   return (
     <div className="stack">
       <p className="muted small">Saved on this device whenever you change something.</p>
+      <ConditionPanel character={character} onChange={onChange} />
       <article className="card stack">
         <h2>{character.name.trim() || "Unnamed"}</h2>
         <p>{character.concept || "No concept yet."}</p>
@@ -269,7 +277,7 @@ function ReviewStep({ character }: { character: Character }) {
         <p>
           Advantages {evaluation.totals.advantages} · Disadvantages {evaluation.totals.disadvantages}
         </p>
-        <p>Artifacts {artifactsOf(character).length} · Campaign Gear · 0 CP</p>
+        <p>Equipment {equipmentOf(character).length} · Campaign Gear · 0 CP</p>
       </article>
       <IssueList evaluation={evaluation} />
       <button type="button" className="primary" onClick={() => go(`/c/${character.id}/sheet`)}>

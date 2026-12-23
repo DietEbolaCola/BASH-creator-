@@ -15,10 +15,12 @@ import {
 import { now, type Character } from "../model/character";
 import { barrierOf, currentHitsOf, maxHitsOf, suggestedBarrier, suggestedBarrierMax } from "../model/play";
 
-export function vitalsOf(character: Character, derivedHits: number): Vitals {
+export function vitalsOf(character: Character, derivedHits: number, maxHitsOverride?: number): Vitals {
+  const maxHits = maxHitsOverride ?? maxHitsOf(character, derivedHits);
+  const current = currentHitsOf(character, derivedHits);
   return {
-    currentHits: currentHitsOf(character, derivedHits),
-    maxHits: maxHitsOf(character, derivedHits),
+    currentHits: Math.min(current, maxHits),
+    maxHits,
     barrier: barrierOf(character),
   };
 }
@@ -36,13 +38,15 @@ export function withVitals(character: Character, vitals: Vitals): Character {
 export function HealthTracker({
   character,
   derivedHits,
+  maxHitsOverride,
   onChange,
 }: {
   character: Character;
   derivedHits: number;
+  maxHitsOverride?: number;
   onChange: (character: Character) => void;
 }) {
-  const vitals = vitalsOf(character, derivedHits);
+  const vitals = vitalsOf(character, derivedHits, maxHitsOverride);
   const [custom, setCustom] = useState("5");
   const [editingMax, setEditingMax] = useState(false);
   const amount = Math.max(0, Math.round(Number(custom) || 0));
@@ -51,7 +55,13 @@ export function HealthTracker({
     vitals.barrier.max > 0 ? Math.max(0, Math.min(1, vitals.barrier.current / vitals.barrier.max)) : 0;
   const suggestion = suggestedBarrier(character);
 
-  const apply = (next: Vitals) => onChange(withVitals(character, next));
+  const apply = (next: Vitals) => {
+    const saved = withVitals(character, next);
+    if (maxHitsOverride != null && next.maxHits === maxHitsOverride && character.maxHits != null) {
+      saved.maxHits = character.maxHits;
+    }
+    onChange(saved);
+  };
 
   return (
     <section className="card stack vitals">
@@ -184,15 +194,40 @@ export function HealthTracker({
   );
 }
 
-export function applyRolledHealing(character: Character, derivedHits: number, amount: number, overheal: boolean): Character {
-  return withVitals(character, applyHealing(vitalsOf(character, derivedHits), amount, { overheal, target: "health" }));
+export function applyRolledHealing(
+  character: Character,
+  derivedHits: number,
+  amount: number,
+  overheal: boolean,
+  maxHitsOverride?: number,
+): Character {
+  const next = withVitals(
+    character,
+    applyHealing(vitalsOf(character, derivedHits, maxHitsOverride), amount, { overheal, target: "health" }),
+  );
+  if (maxHitsOverride != null && character.maxHits != null) next.maxHits = character.maxHits;
+  return next;
 }
 
-export function applyRolledDamage(character: Character, derivedHits: number, amount: number): Character {
-  const vitals = vitalsOf(character, derivedHits);
-  return withVitals(character, applyDamage(vitals, amount, vitals.barrier.absorbFirst !== false));
+export function applyRolledDamage(
+  character: Character,
+  derivedHits: number,
+  amount: number,
+  maxHitsOverride?: number,
+): Character {
+  const vitals = vitalsOf(character, derivedHits, maxHitsOverride);
+  const next = withVitals(character, applyDamage(vitals, amount, vitals.barrier.absorbFirst !== false));
+  if (maxHitsOverride != null && character.maxHits != null) next.maxHits = character.maxHits;
+  return next;
 }
 
-export function applyBarrierDelta(character: Character, derivedHits: number, delta: number): Character {
-  return withVitals(character, adjustBarrier(vitalsOf(character, derivedHits), delta));
+export function applyBarrierDelta(
+  character: Character,
+  derivedHits: number,
+  delta: number,
+  maxHitsOverride?: number,
+): Character {
+  const next = withVitals(character, adjustBarrier(vitalsOf(character, derivedHits, maxHitsOverride), delta));
+  if (maxHitsOverride != null && character.maxHits != null) next.maxHits = character.maxHits;
+  return next;
 }

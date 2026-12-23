@@ -539,6 +539,11 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 }
 .switch[data-on="true"] { background: var(--brass); }
 .switch[data-on="true"]::after { left: 27px; background: var(--brass-ink); }
+.conditions-live { border-color: var(--brass); }
+.condition-switch { min-height: 80px; }
+.adjusted b, .adjusted .stat-value, .adjusted-banner { color: var(--brass); }
+.adjusted { border-color: var(--brass); }
+.adjusted-banner { font-weight: 700; }
 .empty {
   padding: 28px 8px;
   text-align: left;

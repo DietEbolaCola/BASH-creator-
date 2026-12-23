@@ -1,4 +1,5 @@
 import type { BarrierState, Character, PowerInstance } from "./character";
+import { artifactsFromEquipment, migrateEquipment } from "./equipment";
 
 export const DEFAULT_HITS = 100;
 
@@ -114,6 +115,9 @@ export function withPlayDefaults(character: Character, derivedHits: number, star
     barrier,
     portraitUrl: portraitUrl || character.portraitUrl,
     imageUrl: character.imageUrl || portraitUrl,
+    conditions: character.conditions ?? [],
+    equipment: migrateEquipment(character),
+    artifacts: artifactsFromEquipment(migrateEquipment(character)),
   };
 }
 

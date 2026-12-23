@@ -64,6 +64,58 @@ export type BarrierState = {
   absorbFirst?: boolean;
 };
 
+export type ConditionMode = "add" | "set";
+
+export type DerivedConditionTarget = "priority" | "defence" | "mental_defence" | "soak" | "hits";
+
+export type RollConditionTarget = "diceMod" | "multiplierMod" | "resultMod";
+
+export type StatConditionEffect = {
+  kind: "stat";
+  target: StatName;
+  mode: ConditionMode;
+  value: number;
+};
+
+export type DerivedConditionEffect = {
+  kind: "derived";
+  target: DerivedConditionTarget;
+  mode: ConditionMode;
+  value: number;
+};
+
+export type PowerConditionEffect = {
+  kind: "power";
+  powerId: string;
+  mode: "add" | "set" | "unavailable";
+  value?: number;
+};
+
+export type RollConditionEffect = {
+  kind: "roll";
+  target: RollConditionTarget;
+  value: number;
+};
+
+export type ConditionEffect =
+  | StatConditionEffect
+  | DerivedConditionEffect
+  | PowerConditionEffect
+  | RollConditionEffect;
+
+/** Play-state switch. Does not change point cost or validation. */
+export type ConditionToggle = {
+  id: string;
+  name: string;
+  active: boolean;
+  notes?: string;
+  effects: ConditionEffect[];
+  /** Toggles that share a non-empty group are mutually exclusive. */
+  group?: string;
+  /** Optional link to one of the character's powers. */
+  powerId?: string;
+};
+
 export type Character = {
   id: string;
   formatVersion: 1;
@@ -88,8 +140,10 @@ export type Character = {
   advantages: { id: string; name: string; note: string; used?: boolean }[];
   disadvantages: { id: string; name: string; note: string }[];
   skills: { mental: SkillPick[]; physical: SkillPick[] };
-  /** Missing on older saves. Treat as []. */
+  /** Missing on older saves. Treat as []. Kept in sync with artifact items in equipment. */
   artifacts?: Artifact[];
+  /** Campaign inventory. Missing on older saves; migrate from artifacts. */
+  equipment?: import("./equipment").InventoryItem[];
   /** Live Hits. Missing values default to maxHits. */
   currentHits?: number;
   /** Maximum Hits. Missing values default to the derived Hits (usually 100). */
@@ -97,6 +151,8 @@ export type Character = {
   barrier?: BarrierState;
   /** Remaining Hero Dice this session. Missing values use the starting count from leftover points. */
   heroDice?: number;
+  /** Play-state condition toggles. Missing on older saves. Treat as []. */
+  conditions?: ConditionToggle[];
   createdAt: string;
   updatedAt: string;
 };
@@ -109,7 +165,7 @@ export const STEPS = [
   { id: "disadvantages", label: "Disadvantages" },
   { id: "weaknesses", label: "Weaknesses" },
   { id: "skills", label: "Skills" },
-  { id: "artifacts", label: "Artifacts" },
+  { id: "equipment", label: "Equipment" },
   { id: "review", label: "Review" },
 ] as const;
 
@@ -138,6 +194,26 @@ export function blankArtifact(name = ""): Artifact {
 }
 
 export function artifactsOf(character: Character): Artifact[] {
+  if (character.equipment) {
+    return character.equipment
+      .filter((item) => item.kind === "artifact")
+      .map((item) => {
+        const effects = item.effects.length ? item.effects : [];
+        const all = effects.filter((effect) => effect.targets.length === 0 || effect.targets.includes("all"));
+        const source = all.length ? all : effects;
+        return {
+          id: item.id,
+          name: item.name,
+          equipped: item.equipped,
+          bonusDiceCount: source.reduce((sum, effect) => sum + effect.bonusDiceCount, 0),
+          bonusDiceExplode: source.some((effect) => effect.bonusDiceExplode),
+          diceMod: source.reduce((sum, effect) => sum + effect.diceMod, 0),
+          multiplierMod: source.reduce((sum, effect) => sum + effect.multiplierMod, 0),
+          resultMod: source.reduce((sum, effect) => sum + effect.resultMod, 0),
+          notes: item.notes,
+        };
+      });
+  }
   return character.artifacts ?? [];
 }
 
@@ -181,6 +257,8 @@ export function createCharacter(rules: Ruleset): Character {
     disadvantages: [],
     skills: { mental: [], physical: [] },
     artifacts: [],
+    equipment: [],
+    conditions: [],
     createdAt: stamp,
     updatedAt: stamp,
   };

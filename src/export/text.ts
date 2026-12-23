@@ -1,6 +1,10 @@
+import { applyConditions, formatAdjusted } from "../engine/conditions";
 import type { Evaluation, PowerLine } from "../engine/evaluate";
 import { houseSummary, type HouseRules } from "../engine/house";
-import { artifactsOf, type Character } from "../model/character";
+import { type Character } from "../model/character";
+import { effectSummary, equipmentOf } from "../model/equipment";
+import { conditionSummary, conditionsOf } from "../model/conditions";
+import { maxHitsOf } from "../model/play";
 import type { Ruleset } from "../rules/types";
 
 function powerBlock(line: PowerLine, indent: string): string[] {
@@ -24,6 +28,7 @@ function powerBlock(line: PowerLine, indent: string): string[] {
 
 export function characterToText(character: Character, evaluation: Evaluation, house: HouseRules, rules: Ruleset): string {
   const { totals } = evaluation;
+  const play = applyConditions(character, evaluation, rules);
   const lines: string[] = [
     character.name.trim() || "Unnamed character",
     character.concept.trim() || "No concept",
@@ -43,38 +48,65 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
   else if (portrait.startsWith("data:")) heading.push("Portrait: stored on this device");
   if (character.portraitSourceUrl?.trim()) heading.push(`Portrait source: ${character.portraitSourceUrl.trim()}`);
   if (heading.length) lines.splice(2, 0, ...heading);
-  for (const stat of evaluation.statLines) {
-    lines.push(`${stat.name} ${stat.rank} (${stat.points})`);
+  const conditions = conditionsOf(character);
+  if (conditions.length) {
+    lines.push("", "CONDITIONS");
+    for (const toggle of conditions) {
+      lines.push(
+        `${toggle.active ? "ON" : "off"} · ${toggle.name.trim() || "Condition"} — ${conditionSummary(toggle, character)}`,
+      );
+      if (toggle.notes?.trim()) lines.push(`  ${toggle.notes.trim()}`);
+    }
   }
+  for (const stat of evaluation.statLines) {
+    const playRank = play.stats[stat.name];
+    const shown = play.statsAdjusted[stat.name] ? formatAdjusted(stat.rank, playRank) : String(stat.rank);
+    lines.push(`${stat.name} ${shown} (${stat.points})`);
+  }
+  const purchasedHits = evaluation.derived.withPowers.hits;
+  const playHits = play.derived.withPowers.hits;
+  const storedMax = maxHitsOf(character, purchasedHits);
+  const shownMax = storedMax === purchasedHits ? playHits : Math.max(1, storedMax + (playHits - purchasedHits));
   lines.push(
     "",
     "DERIVED",
-    `Priority ${evaluation.derived.withPowers.priority} (base ${evaluation.derived.base.priority})`,
-    `Defence ${evaluation.derived.withPowers.defence} (base ${evaluation.derived.base.defence})`,
-    `Mental defence ${evaluation.derived.withPowers.mental_defence} (base ${evaluation.derived.base.mental_defence})`,
-    `Soak ${evaluation.derived.withPowers.soak} (base ${evaluation.derived.base.soak})`,
-    `Hits ${character.currentHits ?? evaluation.derived.withPowers.hits} / ${character.maxHits ?? evaluation.derived.withPowers.hits}`,
+    `Priority ${play.derived.withPowers.priority} (base ${play.derived.base.priority})`,
+    `Defence ${play.derived.withPowers.defence} (base ${play.derived.base.defence})`,
+    `Mental defence ${play.derived.withPowers.mental_defence} (base ${play.derived.base.mental_defence})`,
+    `Soak ${play.derived.withPowers.soak} (base ${play.derived.base.soak})`,
+    `Mind Soak ${play.stats.Mind}`,
+    `Hits ${character.currentHits ?? shownMax} / ${shownMax}`,
   );
+  if (play.anyActive) {
+    lines.push(
+      `Purchased Priority ${evaluation.derived.withPowers.priority} · Defence ${evaluation.derived.withPowers.defence} · Mental defence ${evaluation.derived.withPowers.mental_defence} · Soak ${evaluation.derived.withPowers.soak}`,
+    );
+  }
   if (character.barrier?.enabled) {
     lines.push(
       `${character.barrier.label?.trim() || "Barrier"} ${character.barrier.current} / ${character.barrier.max}`,
     );
   }
-  for (const note of evaluation.derived.resultNotes) lines.push(note);
+  for (const note of play.derived.resultNotes) lines.push(note);
   lines.push(
     "",
     "MOVEMENT",
-    `Lift ${evaluation.movement.lift}`,
-    `Run ${evaluation.movement.run}`,
-    `Jump ${evaluation.movement.jump}`,
-    `Climb ${evaluation.movement.climb}`,
-    `Swim ${evaluation.movement.swim}`,
-    `Fly ${evaluation.movement.fly}`,
+    `Lift ${play.movement.lift}`,
+    `Run ${play.movement.run}`,
+    `Jump ${play.movement.jump}`,
+    `Climb ${play.movement.climb}`,
+    `Swim ${play.movement.swim}`,
+    `Fly ${play.movement.fly}`,
     "",
     "POWERS",
   );
   if (evaluation.powerLines.length === 0) lines.push("None");
-  for (const power of evaluation.powerLines) lines.push(...powerBlock(power, ""));
+  for (const power of play.powerLines) {
+    const unavailable = play.unavailablePowerIds.includes(power.id);
+    const block = powerBlock(power, "");
+    if (unavailable) block[0] = `${block[0]} · unavailable`;
+    lines.push(...block);
+  }
   for (const share of evaluation.shareLines) {
     lines.push(`Shared limitation (${share.names.join(" + ")}): pair costs ${share.pairCost} (${share.delta > 0 ? "+" : ""}${share.delta})`);
   }
@@ -97,26 +129,30 @@ export function characterToText(character: Character, evaluation: Evaluation, ho
     `Mental ${evaluation.skillBudget.usedMental} used, pool base ${evaluation.skillBudget.mental}`,
     `Physical ${evaluation.skillBudget.usedPhysical} used, pool base ${evaluation.skillBudget.physical}`,
     `Slots allowed ${evaluation.skillBudget.total}`,
-    `Languages ${evaluation.languages}`,
+    `Languages ${play.languages}`,
   );
-  for (const skill of evaluation.skillLines) {
+  for (const skill of play.skillLines) {
     lines.push(
       `${skill.category === "mental" ? "Mental" : "Physical"} ${skill.skill} x${skill.multiplier} · ${skill.slots} slots · ${skill.specialties.join(", ") || "no specialty"}`,
     );
   }
-  const artifacts = artifactsOf(character);
-  lines.push("", "ARTIFACTS", "Campaign Gear · 0 CP");
+  const equipment = equipmentOf(character);
+  lines.push("", "EQUIPMENT", "Campaign Gear · 0 CP");
+  const gear = equipment.filter((item) => item.kind === "gear");
+  const artifacts = equipment.filter((item) => item.kind === "artifact");
+  lines.push("GEAR");
+  if (gear.length === 0) lines.push("None");
+  for (const item of gear) {
+    lines.push(`${item.name.trim() || "Unnamed gear"} — ${item.equipped ? "equipped" : "unequipped"}`);
+    for (const effect of item.effects) lines.push(`  ${effectSummary(effect)}`);
+    if (item.notes.trim()) lines.push(`  ${item.notes.trim()}`);
+  }
+  lines.push("ARTIFACTS");
   if (artifacts.length === 0) lines.push("None");
-  for (const artifact of artifacts) {
-    const bits = [
-      artifact.equipped ? "equipped" : "unequipped",
-      artifact.bonusDiceCount ? `+${artifact.bonusDiceCount}d6${artifact.bonusDiceExplode ? " exploding" : ""}` : "",
-      artifact.diceMod ? `dice ${artifact.diceMod > 0 ? "+" : ""}${artifact.diceMod}` : "",
-      artifact.multiplierMod ? `multiplier ${artifact.multiplierMod > 0 ? "+" : ""}${artifact.multiplierMod}` : "",
-      artifact.resultMod ? `result ${artifact.resultMod > 0 ? "+" : ""}${artifact.resultMod}` : "",
-    ].filter(Boolean);
-    lines.push(`${artifact.name.trim() || "Unnamed artifact"} — ${bits.join(" · ")}`);
-    if (artifact.notes.trim()) lines.push(`  ${artifact.notes.trim()}`);
+  for (const item of artifacts) {
+    lines.push(`${item.name.trim() || "Unnamed artifact"} — ${item.equipped ? "equipped" : "unequipped"}`);
+    for (const effect of item.effects) lines.push(`  ${effectSummary(effect)}`);
+    if (item.notes.trim()) lines.push(`  ${item.notes.trim()}`);
   }
   lines.push("", "MENTAL MALFUNCTION", character.mentalMalfunction.trim() || "None");
   if (character.notes.trim()) lines.push("", "NOTES", character.notes.trim());

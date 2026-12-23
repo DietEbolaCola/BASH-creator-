@@ -102,10 +102,12 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
     "physical": []
   },
   "artifacts": [],
+  "equipment": [],
   "currentHits": 100,
   "maxHits": 100,
   "barrier": { "enabled": false, "current": 0, "max": 0 },
   "heroDice": 0,
+  "conditions": [],
   "portraitUrl": "",
   "portraitSourceUrl": "",
   "createdAt": "",
@@ -127,7 +129,18 @@ Play-state fields are optional. Older saves omit them: `maxHits` and `currentHit
 
 Advantage and disadvantage summaries in the rules file are short paraphrases. An advantage is trackable on the sheet when its summary, notes, or `limited_use` tag says it is once per issue, per scene, per session, or otherwise once per a named stretch of play.
 
-`artifacts` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each artifact is campaign gear and costs 0 Character Points:
+`conditions` is optional. Older saves and bashcreator.net imports that omit it load as `[]`. Each condition is a play-state toggle and does not change point cost:
+
+- `id`, `name`, `active` (default `false`)
+- `notes` (optional), `group` (optional; toggles in the same group are mutually exclusive), `powerId` (optional link to a power)
+- `effects[]`: `stat` (Brawn, Agility, or Mind; `add` or `set`), `derived` (Priority, Defence, Mental Defence, Soak, Hits max), `power` (add levels, set level, or unavailable), or `roll` (`diceMod`, `multiplierMod`, `resultMod`)
+
+`equipment` is the campaign inventory and costs 0 Character Points. Older saves that only have `artifacts` migrate those items into Equipment as artifacts, keeping equipped, dice, and notes. Each item has:
+
+- `id`, `name`, `kind` (`artifact` or `gear`), `equipped` (default `true`), `notes`
+- `effects[]`: `targets` (`all`, or roll ids such as `stat-Brawn`, `combat-mental`, `combat-mind-soak`, a power id, or a skill id), plus `diceMod`, `multiplierMod`, `resultMod`, `bonusDiceCount`, and `bonusDiceExplode`
+
+`artifacts` is kept in sync with artifact items in `equipment` so older files still round-trip. Each legacy artifact is campaign gear and costs 0 Character Points:
 
 - `id`, `name`, `equipped` (default `true`)
 - `bonusDiceCount` (default `0`), `bonusDiceExplode` (default `true`)
