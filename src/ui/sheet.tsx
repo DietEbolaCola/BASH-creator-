@@ -7,7 +7,7 @@ import { slug, type Character } from "../model/character";
 import { withPlayDefaults } from "../model/play";
 import { rules } from "../rules/load";
 import { buildPdf } from "../export/pdf";
-import { deliverFile } from "../export/files";
+import { canShareFiles, deliverFile, downloadFile, shareFile } from "../export/files";
 import { characterToText } from "../export/text";
 import { toCharacterFile } from "../import/pipeline";
 import { getCharacter, saveCharacter } from "../storage/db";
@@ -108,15 +108,42 @@ export function SheetScreen({ id }: { id: string }) {
     });
     setStatus(result === "shared" ? "Share sheet opened." : "PDF downloaded.");
   };
+  const jsonBody = () => JSON.stringify(toCharacterFile(character, house), null, 2);
   const shareJson = async () => {
-    const body = JSON.stringify(toCharacterFile(character, house), null, 2);
     const result = await deliverFile({
+      filename: `${base}.json`,
+      title: character.name || "Character",
+      mime: "application/json",
+      text: jsonBody(),
+    });
+    setStatus(result === "shared" ? "Share sheet opened." : "JSON downloaded.");
+  };
+  const downloadJson = async () => {
+    await downloadFile({
+      filename: `${base}.json`,
+      mime: "application/json",
+      text: jsonBody(),
+    });
+    setStatus("JSON downloaded.");
+  };
+  const shareJsonFile = async () => {
+    const body = jsonBody();
+    const result = await shareFile({
       filename: `${base}.json`,
       title: character.name || "Character",
       mime: "application/json",
       text: body,
     });
-    setStatus(result === "shared" ? "Share sheet opened." : "JSON downloaded.");
+    if (result === "shared") {
+      setStatus("Share sheet opened.");
+      return;
+    }
+    await downloadFile({
+      filename: `${base}.json`,
+      mime: "application/json",
+      text: body,
+    });
+    setStatus(result === "cancelled" ? "Share cancelled. JSON downloaded." : "JSON downloaded.");
   };
 
   const derived = play.derived.withPowers;
@@ -405,6 +432,14 @@ export function SheetScreen({ id }: { id: string }) {
           <button type="button" className="ghost" onClick={() => void shareJson()}>
             Export JSON
           </button>
+          <button type="button" className="ghost" onClick={() => void downloadJson()}>
+            Download JSON
+          </button>
+          {canShareFiles() ? (
+            <button type="button" className="ghost" onClick={() => void shareJsonFile()}>
+              Share JSON
+            </button>
+          ) : null}
           <button
             type="button"
             className="ghost"

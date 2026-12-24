@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Import can take several `.json` files at once from the phone's Files app. Each file may be a BASH Creator character, a bashcreator.net export, or a Party Bundle. Paste also accepts a Party Bundle or a JSON array of characters. If one file is malformed, the valid files still import and the summary names the files that failed.
+- Re-importing a sheet can Update existing (the default, matching by id or by character name) or Keep as new copies. The import screen reports how many characters were added or updated.
+- Export Party Bundle on the character list saves all characters, or a checked subset, as `bash-party-bundle-YYYY-MM-DD.json`. Single-character JSON export still saves edits to one sheet. JSON export offers a file download, and Share when the phone can hand a `.json` file to the share sheet.
+
 ## 0.1.6
 
 - The sheet and Roll Calculator have player-defined condition toggles. Flip one before a roll to apply stat, combat, power, or roll changes. Independent toggles stack. Toggles in the same group are exclusive. Boost can pre-fill a toggle and stays off until you turn it on. Conditions do not change point cost. Older saves and bashcreator.net imports load with no toggles.
