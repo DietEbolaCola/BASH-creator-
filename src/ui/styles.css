@@ -544,6 +544,33 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .adjusted b, .adjusted .stat-value, .adjusted-banner { color: var(--brass); }
 .adjusted { border-color: var(--brass); }
 .adjusted-banner { font-weight: 700; }
+.check-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+  min-height: 48px;
+}
+.check-row input[type="checkbox"],
+.check-row input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+  accent-color: var(--brass);
+}
+.check-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.choice-set {
+  border: 1px solid var(--line);
+  margin: 0;
+}
+.choice-set legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
 .empty {
   padding: 28px 8px;
   text-align: left;

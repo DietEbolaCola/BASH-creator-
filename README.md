@@ -13,7 +13,8 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 - Add a portrait from a Miraheze or Fandom wiki page, a direct image URL, or a local file stored on the device.
 - Watch the point total. Leftover points are Hero Points. Spending past the campaign budget is Setbacks, not a blocked save.
 - Keep several characters on the phone. Duplicate, rename, delete.
-- Export JSON, plain text, or a PDF. Import a BASH Creator file, or paste the raw JSON from bashcreator.net (or choose a `.json` / `.txt` file).
+- Export JSON, plain text, or a PDF. Import one or more BASH Creator files, bashcreator.net exports, or a Party Bundle from the phone's Files app, or paste that JSON. Re-importing can update a saved sheet or keep a new copy.
+- Export Party Bundle from the character list to share every selected character as one `.json` file.
 - Switch dark and light. Dark is the default.
 
 Nothing in the app copies bashcreator.net's code. Wiki portrait lookup runs only when you paste a wiki URL and the device is online.
@@ -37,7 +38,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.6.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.7.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -45,7 +46,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.6.apk
+adb install -r bash-creator-v0.1.7.apk
 ```
 
 ## Rebuild
@@ -57,7 +58,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.6.apk` and `bash-creator-pwa-v0.1.6.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.7.apk` and `bash-creator-pwa-v0.1.7.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
@@ -69,7 +70,7 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak. `src/import/bundle.test.ts` covers Party Bundle round-trip, mixed multi-file import, duplicate update versus copies, and a malformed file beside valid ones.
 
 ## Known limits
 
@@ -82,7 +83,7 @@ npm test
 
 ## iPhone: Add to Home Screen
 
-The Android APK and the iPhone home-screen app are the same code. Characters do not sync between them. Move a character with Export JSON and Import JSON.
+The Android APK and the iPhone home-screen app are the same code. Characters do not sync between them. Move one character with Export JSON and Import JSON, or move a table with Export Party Bundle.
 
 GitHub Pages serves the project under `/BASH-creator-/`. The Pages workflow builds with `VITE_BASE_PATH=/BASH-creator-/` and `VITE_PASSWORD_GATE=false`. Local builds and the Android app use `/`. A host that can run the unlock server may set `VITE_PASSWORD_GATE=true` and `BASH_CREATOR_PASSWORD`. The Android app never shows that gate.
 
@@ -96,7 +97,7 @@ Chrome on iPhone cannot install this. Use Safari. iOS 16.4 or newer keeps the sa
 
 The status bar is the dark standalone style. Light mode still switches the page. The clock can stay light-colored over the cream background.
 
-Share text, Export PDF, and Export JSON use the iOS share sheet when Safari allows a file. Print opens the system print panel, and that panel can save a PDF.
+Share text, Export PDF, Export JSON, and Share Party Bundle use the iOS share sheet when Safari allows a file. Download JSON and Download Party Bundle still save a file when you want a copy in Files. Print opens the system print panel, and that panel can save a PDF.
 
 ## Offline
 

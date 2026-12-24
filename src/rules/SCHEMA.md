@@ -159,4 +159,16 @@ Export envelope:
 }
 ```
 
-Import tries the native mapper first, then a provisional bashcreator.net stub. The stub is a best-effort shape, not a dump of that site.
+Party Bundle envelope:
+
+```json
+{
+  "format": "bash-creator-bundle",
+  "version": 1,
+  "exportedAt": "",
+  "houseRules": {},
+  "characters": []
+}
+```
+
+Each entry in `characters` is a native character file, a bare saved character, or a bashcreator.net export. Import also accepts a plain JSON array of those objects. Import tries the native mapper first, then a provisional bashcreator.net stub. The stub is a best-effort shape, not a dump of that site.

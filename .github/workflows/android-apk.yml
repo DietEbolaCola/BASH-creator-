@@ -59,6 +59,6 @@ jobs:
       - run: bash scripts/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: bash-creator-v0.1.6
+          name: bash-creator-v0.1.7
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

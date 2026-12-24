@@ -42,6 +42,27 @@ export function importDocument(input: unknown, rules: Ruleset): ImportResult {
   return { ...mapped, mapperId: match.id, label: match.label };
 }
 
+/** Native files, bashcreator.net exports, or a bare saved character object. */
+export function importAnyCharacter(input: unknown, rules: Ruleset): ImportResult {
+  try {
+    return importDocument(input, rules);
+  } catch (error) {
+    const character = coerceCharacter(input);
+    if (character) {
+      return {
+        character,
+        mapperId: "bash-creator",
+        label: "BASH Creator",
+        warnings: [],
+        unmapped: [],
+        houseRules: null,
+      };
+    }
+    if (error instanceof ImportError) throw error;
+    throw new ImportError("This JSON is not a character file this app recognizes.");
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
