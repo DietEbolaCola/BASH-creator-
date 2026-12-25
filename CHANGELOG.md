@@ -7,6 +7,7 @@
 - Catalyst and Nexara each start at 30 CP. The generator also builds legal 15 CP and 60 CP starters. Danger Sense stays 3 CP.
 - Nexara starters hide magic, artifacts, heritage, implants, and Occultism. Nexara suits and wearables do not take Gadget (Easily Taken). Occultism stays hidden on later Nexara edits. Harmony scoring stays off this wizard.
 - Each loaded starter keeps a GM Summary on the sheet and in table notes, with copy for sharing.
+- The character sheet has a sticky Shortcuts bar. Star a power or skill to pin it, then switch to Shortcuts only so unpinned powers and skills drop out of the scroll. Pins save with the character and survive JSON and Party Bundle import.
 
 ## 0.1.7
 

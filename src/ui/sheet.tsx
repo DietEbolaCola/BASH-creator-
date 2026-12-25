@@ -1,9 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetRollTargets, type RollTarget } from "../engine/abilities";
 import { applyConditions, formatAdjusted, playMaxHits } from "../engine/conditions";
 import { evaluateCharacter } from "../engine/evaluate";
 import { houseSummary } from "../engine/house";
 import { slug, type Character } from "../model/character";
+import {
+  isShortcut,
+  nestedPowerVisible,
+  powerShortcutId,
+  powerVisible,
+  shortcutIdsOf,
+  skillShortcutId,
+  skillVisible,
+  toggleShortcut,
+} from "../model/shortcuts";
 import { withPlayDefaults } from "../model/play";
 import { rules } from "../rules/load";
 import { buildPdf } from "../export/pdf";
@@ -29,6 +39,7 @@ export function SheetScreen({ id }: { id: string }) {
   const [status, setStatus] = useState("");
   const [rolling, setRolling] = useState<RollTarget | null>(null);
   const [recent, setRecent] = useState<RecentRoll[]>([]);
+  const [shortcutsOnly, setShortcutsOnly] = useState(false);
 
   useEffect(() => {
     let cancel = false;
@@ -162,6 +173,20 @@ export function SheetScreen({ id }: { id: string }) {
         <ThemeButton />
       </header>
       <main className="main stack">
+        <div className="shortcuts-bar no-print">
+          <button
+            type="button"
+            className="ghost grow"
+            aria-pressed={shortcutsOnly}
+            aria-label={shortcutsOnly ? "Show all abilities" : "Show Shortcuts only"}
+            onClick={() => setShortcutsOnly((value) => !value)}
+          >
+            Shortcuts ({shortcutIdsOf(character).length}) · {shortcutsOnly ? "On" : "Off"}
+          </button>
+        </div>
+        {shortcutsOnly && shortcutIdsOf(character).length === 0 ? (
+          <p className="small muted">Tap the star next to any power or skill to add it to Shortcuts.</p>
+        ) : null}
         <div className="sheet-hero">
           <PortraitCard character={character} onChange={persist} />
           <div className="stack">
@@ -300,20 +325,41 @@ export function SheetScreen({ id }: { id: string }) {
         <section className="card stack">
           <h2>Powers · {evaluation.totals.powerPoints}</h2>
           {evaluation.powerLines.length === 0 ? <p className="muted">None</p> : null}
+          {shortcutsOnly &&
+          evaluation.powerLines.every((power) => {
+            const instance = character.powers.find((item) => item.id === power.id);
+            return !instance || !powerVisible(character, instance, true);
+          }) ? (
+            <p className="muted">No pinned powers.</p>
+          ) : null}
           {evaluation.powerLines.map((power) => {
+            const instance = character.powers.find((item) => item.id === power.id);
+            if (instance && !powerVisible(character, instance, shortcutsOnly)) return null;
             const live = play.powerLines.find((line) => line.id === power.id) ?? power;
             const unavailable = play.unavailablePowerIds.includes(power.id);
             const levelChanged = !power.fixed && live.level !== power.level;
+            const parentPinned = isShortcut(character, powerShortcutId(power.id));
+            const showParent = !shortcutsOnly || parentPinned;
             return (
             <div key={power.id} className={`stack${unavailable || levelChanged ? " adjusted" : ""}`}>
-              <PowerRoll
-                powerId={power.id}
-                name={power.name}
-                level={power.fixed ? "" : levelChanged ? `${power.level} → ${live.level}` : String(live.level)}
-                targets={targets.powers}
-                unavailable={unavailable}
-                onRoll={setRolling}
-              />
+              {showParent ? (
+                <AbilityPinRow
+                  pinned={parentPinned}
+                  label={power.name}
+                  onToggle={() => persist(toggleShortcut(character, powerShortcutId(power.id)))}
+                >
+                  <PowerRoll
+                    powerId={power.id}
+                    name={power.name}
+                    level={power.fixed ? "" : levelChanged ? `${power.level} → ${live.level}` : String(live.level)}
+                    targets={targets.powers}
+                    unavailable={unavailable}
+                    onRoll={setRolling}
+                  />
+                </AbilityPinRow>
+              ) : (
+                <p className="small muted">{power.name}</p>
+              )}
               <LinkedConditionToggles character={character} powerId={power.id} onChange={persist} />
               <div className="row">
                 <span className="grow small muted">
@@ -341,16 +387,22 @@ export function SheetScreen({ id }: { id: string }) {
                   {mod.detail ? ` · ${mod.detail}` : ""}
                 </p>
               ))}
-              {power.child ? (
+              {power.child && instance && nestedPowerVisible(character, instance, shortcutsOnly) ? (
                 <div className="stack">
-                  <PowerRoll
-                    powerId={power.child.id}
-                    name={`Nested ${power.child.name}`}
-                    level={power.child.fixed ? "" : String((live.child ?? power.child).level)}
-                    targets={targets.powers}
-                    unavailable={play.unavailablePowerIds.includes(power.child.id)}
-                    onRoll={setRolling}
-                  />
+                  <AbilityPinRow
+                    pinned={isShortcut(character, powerShortcutId(power.child.id))}
+                    label={`Nested ${power.child.name}`}
+                    onToggle={() => persist(toggleShortcut(character, powerShortcutId(power.child!.id)))}
+                  >
+                    <PowerRoll
+                      powerId={power.child.id}
+                      name={`Nested ${power.child.name}`}
+                      level={power.child.fixed ? "" : String((live.child ?? power.child).level)}
+                      targets={targets.powers}
+                      unavailable={play.unavailablePowerIds.includes(power.child.id)}
+                      onRoll={setRolling}
+                    />
+                  </AbilityPinRow>
                   <LinkedConditionToggles character={character} powerId={power.child.id} onChange={persist} />
                   <p className="small">{power.child.charged ? `${power.child.cost} pts` : "not charged"}</p>
                 </div>
@@ -375,29 +427,62 @@ export function SheetScreen({ id }: { id: string }) {
           ))}
         </section>
         <SheetTraits character={character} onChange={persist} />
+        {(!shortcutsOnly ||
+          play.skillLines.some((skill) => skillVisible(character, skill.category, skill.skill, true))) ? (
         <section className="card stack">
           <h2>Skills</h2>
           <p className="small muted">
             {evaluation.skillBudget.usedMental + evaluation.skillBudget.usedPhysical} of {evaluation.skillBudget.total} slots
             · languages {play.languages !== evaluation.languages ? `${evaluation.languages} → ${play.languages}` : play.languages}
           </p>
-          {play.skillLines.map((skill) => {
-            const purchased = evaluation.skillLines.find((item) => item.skill === skill.skill && item.category === skill.category);
-            const target = targets.skills.find((item) => item.id === `skill-${skill.category}-${skill.skill}`);
-            if (!target) return null;
-            const adjusted = purchased != null && purchased.multiplier !== skill.multiplier;
+          {(["mental", "physical"] as const).map((category) => {
+            const rows = play.skillLines.filter(
+              (skill) => skill.category === category && skillVisible(character, category, skill.skill, shortcutsOnly),
+            );
+            if (rows.length === 0) return null;
             return (
-              <button key={target.id} type="button" className={`roll-row${adjusted ? " adjusted" : ""}`} onClick={() => setRolling(target)}>
-                <strong>{skill.skill}</strong>
-                <span className="muted">
-                  {adjusted && purchased ? `${purchased.multiplier} → ${skill.multiplier}` : target.detail} · {skill.slots}{" "}
-                  {skill.slots === 1 ? "slot" : "slots"} · {skill.specialties.join(", ")}
-                </span>
-                <span className="tap-cue">Roll</span>
-              </button>
+              <div key={category} className="stack">
+                <h3>{category === "mental" ? "Mental" : "Physical"}</h3>
+                {rows.map((skill) => {
+                  const purchased = evaluation.skillLines.find(
+                    (item) => item.skill === skill.skill && item.category === skill.category,
+                  );
+                  const target = targets.skills.find((item) => item.id === `skill-${skill.category}-${skill.skill}`);
+                  if (!target) return null;
+                  const adjusted = purchased != null && purchased.multiplier !== skill.multiplier;
+                  const shortcutId = skillShortcutId(category, skill.skill);
+                  return (
+                    <AbilityPinRow
+                      key={target.id}
+                      pinned={isShortcut(character, shortcutId)}
+                      label={skill.skill}
+                      onToggle={() => persist(toggleShortcut(character, shortcutId))}
+                    >
+                      <button
+                        type="button"
+                        className={`roll-row${adjusted ? " adjusted" : ""}`}
+                        onClick={() => setRolling(target)}
+                      >
+                        <strong>{skill.skill}</strong>
+                        <span className="muted">
+                          {adjusted && purchased ? `${purchased.multiplier} → ${skill.multiplier}` : target.detail} ·{" "}
+                          {skill.slots} {skill.slots === 1 ? "slot" : "slots"} · {skill.specialties.join(", ")}
+                        </span>
+                        <span className="tap-cue">Roll</span>
+                      </button>
+                    </AbilityPinRow>
+                  );
+                })}
+              </div>
             );
           })}
         </section>
+        ) : shortcutsOnly ? (
+          <section className="card stack">
+            <h2>Skills</h2>
+            <p className="muted">No pinned skills.</p>
+          </section>
+        ) : null}
         <section className="card stack">
           <h2>Equipment</h2>
           <EquipmentInventory character={character} onChange={persist} />
@@ -512,6 +597,37 @@ function RollTile({
       <span className="small">{note ?? target.label}</span>
       <span className="tap-cue">Roll</span>
     </button>
+  );
+}
+
+function AbilityPinRow({
+  pinned,
+  label,
+  onToggle,
+  children,
+}: {
+  pinned: boolean;
+  label: string;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="ability-row">
+      <div className="grow">{children}</div>
+      <button
+        type="button"
+        className={`pin-btn${pinned ? " on" : ""}`}
+        aria-pressed={pinned}
+        aria-label={pinned ? `Remove ${label} from Shortcuts` : `Add ${label} to Shortcuts`}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggle();
+        }}
+      >
+        {pinned ? "★" : "☆"}
+      </button>
+    </div>
   );
 }
 

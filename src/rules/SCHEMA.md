@@ -109,6 +109,7 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
   "barrier": { "enabled": false, "current": 0, "max": 0 },
   "heroDice": 0,
   "conditions": [],
+  "shortcutIds": [],
   "portraitUrl": "",
   "portraitSourceUrl": "",
   "createdAt": "",
@@ -127,6 +128,8 @@ A power instance:
 - `sharesLimitationWith`: the other power's `id`, or `null`
 
 `campaignSetting` is optional: `catalyst`, `nexara`, or `general`. Nexara hides Occultism on later edits. `onboardingMeta` stores the questionnaire answers, HS-4 status, chosen variant, GM Summary, and GM flags. Older saves omit both.
+
+`shortcutIds` is optional. Each entry is `power:<power id>` or `skill:<mental|physical>:<skill name>`. The sheet uses those IDs for the Shortcuts filter. Older saves omit the field.
 
 Play-state fields are optional. Older saves omit them: `maxHits` and `currentHits` default to the derived Hits (100, or 80 with Age (Old)), `heroDice` defaults to the starting Hero Dice from leftover points, and `barrier` stays off unless the character has Force Field or another barrier power. `portraitUrl` falls back to `imageUrl`. A local portrait may be a compressed data URL. Limited-use advantages may store `used: true` on the advantage, or a `usedAdvantages` map keyed by advantage id or name. Older saves and bashcreator.net imports omit both and load as unused.
 

@@ -10,6 +10,7 @@ import {
   type SkillPick,
 } from "../model/character";
 import { coerceConditions } from "../model/conditions";
+import { shortcutIdsOf } from "../model/shortcuts";
 import { artifactsFromEquipment, coerceEquipment, migrateEquipment } from "../model/equipment";
 import type { StatName } from "../rules/types";
 
@@ -229,7 +230,7 @@ export function coerceCharacter(value: unknown): Character | null {
   const maxHits = optionalWhole(row.maxHits);
   const heroDice = optionalWhole(row.heroDice);
   const barrier = coerceBarrier(row.barrier);
-  return {
+  const character: Character = {
     id: text(row.id, uid()),
     formatVersion: 1,
     name: text(row.name),
@@ -283,7 +284,13 @@ export function coerceCharacter(value: unknown): Character | null {
     barrier,
     heroDice: heroDice != null && heroDice >= 0 ? heroDice : undefined,
     conditions: coerceConditions(row.conditions),
+    shortcutIds: Array.isArray(row.shortcutIds)
+      ? row.shortcutIds.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      : undefined,
     createdAt: text(row.createdAt, stamp),
     updatedAt: text(row.updatedAt, stamp),
   };
+  const pruned = shortcutIdsOf(character);
+  character.shortcutIds = Array.isArray(row.shortcutIds) ? pruned : pruned.length ? pruned : undefined;
+  return character;
 }

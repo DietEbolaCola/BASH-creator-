@@ -161,6 +161,8 @@ export type Character = {
   heroDice?: number;
   /** Play-state condition toggles. Missing on older saves. Treat as []. */
   conditions?: ConditionToggle[];
+  /** Pinned power and skill shortcut IDs. Missing on older saves. Treat as []. */
+  shortcutIds?: string[];
   createdAt: string;
   updatedAt: string;
 };

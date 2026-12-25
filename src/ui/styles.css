@@ -581,6 +581,41 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
   padding: 12px;
   color: var(--muted);
 }
+.shortcuts-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  margin: -8px -16px 0;
+  padding: 8px 16px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--bg) 80%, transparent);
+}
+.ability-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.pin-btn {
+  flex: 0 0 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--muted);
+}
+.pin-btn.on,
+.pin-btn[aria-pressed="true"] {
+  color: var(--brass);
+  border-color: var(--brass);
+  background: var(--bg-2);
+}
 .gm-summary {
   white-space: pre-wrap;
   font: inherit;
