@@ -18,6 +18,7 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 - Export JSON, plain text, or a PDF. Import one or more BASH Creator files, bashcreator.net exports, or a Party Bundle from the phone's Files app, or paste that JSON. Re-importing can update a saved sheet or keep a new copy.
 - Export Party Bundle from the character list to share every selected character as one `.json` file.
 - Switch dark and light. Dark is the default.
+- Open Settings from the character list or the sheet. Appearance chooses Default, Nexara, or Classic, plus Light or Dark. House Rules stay on the same screen.
 
 Nothing in the app copies bashcreator.net's code. Wiki portrait lookup runs only when you paste a wiki URL and the device is online.
 
@@ -40,7 +41,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.8.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.9.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -48,7 +49,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.8.apk
+adb install -r bash-creator-v0.1.9.apk
 ```
 
 ## Rebuild
@@ -60,7 +61,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.8.apk` and `bash-creator-pwa-v0.1.8.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.9.apk` and `bash-creator-pwa-v0.1.9.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
@@ -72,7 +73,7 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak. `src/import/bundle.test.ts` covers Party Bundle round-trip, mixed multi-file import, duplicate update versus copies, and a malformed file beside valid ones. `src/onboarding/onboarding.test.ts` covers the New Player Wizard generator, worked examples, Nexara guardrails, and 15 / 30 / 60 CP scaling. `src/model/shortcuts.test.ts` covers pinning powers and skills, Shortcuts-only filtering, and JSON plus Party Bundle round-trips.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak. `src/import/bundle.test.ts` covers Party Bundle round-trip, mixed multi-file import, duplicate update versus copies, and a malformed file beside valid ones. `src/onboarding/onboarding.test.ts` covers the New Player Wizard generator, worked examples, Nexara guardrails, and 15 / 30 / 60 CP scaling. `src/model/shortcuts.test.ts` covers pinning powers and skills, Shortcuts-only filtering, and JSON plus Party Bundle round-trips. `src/ui/themeStore.test.ts` covers Default, Nexara, and Classic persistence, DOM scheme attributes, and the fallback when no scheme is stored yet.
 
 ## Known limits
 

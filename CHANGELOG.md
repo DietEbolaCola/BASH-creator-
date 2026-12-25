@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+- Settings is on the character list and the sheet. Appearance holds Color Scheme and Light/Dark. House Rules stay below, ready for more categories later.
+- Color Scheme offers Default, Nexara, and Classic. Default keeps the current brass-and-ink look. Nexara uses the clinical cyan Form HS-4 palette, sharp 2px corners, and tracked uppercase headings. Classic uses the original bashcreator.net charcoal cards, comic italic headings, and royal-blue buttons. Each scheme has a Dark look and a Light look.
+- The chosen scheme is stored on the device with the existing light/dark and house-rule preferences, and it applies immediately with no reload. Fonts stay on the device: system stacks only, with no font CDN.
+
 ## 0.1.8
 
 - New Player Wizard on the character list walks a first-time player through World & Vibe, Combat & Powers, and Confirm. Experienced players can still open New Character and skip the questionnaire.

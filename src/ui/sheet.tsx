@@ -22,7 +22,7 @@ import { characterToText } from "../export/text";
 import { toCharacterFile } from "../import/pipeline";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
-import { ThemeButton } from "./bits";
+import { SettingsButton, ThemeButton } from "./bits";
 import { EquipmentInventory } from "./equipment";
 import { ConditionPanel, LinkedConditionToggles } from "./conditions";
 import { HealthTracker } from "./healthTracker";
@@ -170,6 +170,7 @@ export function SheetScreen({ id }: { id: string }) {
           <span className="kicker">Sheet</span>
           <h1 className="top-title">{character.powerLevelName}</h1>
         </div>
+        <SettingsButton />
         <ThemeButton />
       </header>
       <main className="main stack">

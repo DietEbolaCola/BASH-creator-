@@ -6,6 +6,19 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#14160f" />
     <meta name="description" content="Offline character creator for BASH Ultimate Edition." />
+    <script>
+      try {
+        var mode = localStorage.getItem("bash-creator-theme") === "light" ? "light" : "dark";
+        var storedScheme = localStorage.getItem("bash-creator-scheme");
+        var scheme = storedScheme === "nexara" || storedScheme === "classic" ? storedScheme : "default";
+        var root = document.documentElement;
+        root.dataset.theme = mode;
+        root.dataset.scheme = scheme;
+        root.style.colorScheme = mode;
+        root.classList.remove("scheme-default", "scheme-nexara", "scheme-classic");
+        root.classList.add("scheme-" + scheme);
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
