@@ -650,3 +650,392 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
   .card, .stat-grid > *, .move-grid > * { break-inside: avoid; }
   .tap-cue, .roll-calc { display: none !important; }
 }
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-section h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.scheme-list { display: flex; flex-direction: column; gap: 8px; }
+.scheme-choice {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 72px;
+}
+.scheme-swatch {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-3);
+}
+.scheme-swatch-default {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(226, 180, 92, 0.7), transparent 46%),
+    #14160f;
+  border-color: #e2b45c;
+}
+.scheme-swatch-nexara {
+  background:
+    linear-gradient(rgba(0, 229, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.18) 1px, transparent 1px),
+    #07090c;
+  background-size: 8px 8px, 8px 8px, auto;
+  border-color: #00e5ff;
+  border-radius: 2px;
+}
+.scheme-swatch-classic {
+  background: #181b1f;
+  border-color: #2b6f8a;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 8px #0d6efd;
+}
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Nexara: Harmony Score Assessment / Form HS-4 */
+:root[data-scheme="nexara"] {
+  color-scheme: dark;
+  --bg: #07090c;
+  --bg-2: #0e1217;
+  --bg-3: #121821;
+  --line: #1f2a33;
+  --text: #dfe9ee;
+  --muted: #8aa0ab;
+  --brass: #00e5ff;
+  --brass-ink: #041014;
+  --cyan-dim: #00a8bd;
+  --good: #2bf5b4;
+  --bad: #ff4d6d;
+  --warn: #ffb547;
+  --shadow: none;
+  --display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 2px;
+  --heading: #00e5ff;
+}
+:root[data-scheme="nexara"][data-theme="light"] {
+  color-scheme: light;
+  --bg: #e7eef2;
+  --bg-2: #f5f9fb;
+  --bg-3: #d5e2e8;
+  --line: #b4c5ce;
+  --text: #102027;
+  --muted: #4a6270;
+  --brass: #007a8c;
+  --brass-ink: #f4fcff;
+  --cyan-dim: #0a6270;
+  --good: #0b7a58;
+  --bad: #b4233d;
+  --warn: #8a5a08;
+  --shadow: none;
+  --heading: #006778;
+}
+:root[data-scheme="nexara"] body {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-scheme="nexara"] .app-frame {
+  background:
+    radial-gradient(900px 240px at 50% -70px, rgba(0, 229, 255, 0.16), transparent 62%),
+    linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+    var(--bg);
+  background-size: auto, 40px 40px, 40px 40px, auto;
+}
+:root[data-scheme="nexara"][data-theme="light"] .app-frame {
+  background:
+    radial-gradient(900px 240px at 50% -70px, rgba(0, 122, 140, 0.12), transparent 62%),
+    linear-gradient(rgba(0, 103, 120, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 103, 120, 0.07) 1px, transparent 1px),
+    var(--bg);
+  background-size: auto, 40px 40px, 40px 40px, auto;
+}
+:root[data-scheme="nexara"] .kicker,
+:root[data-scheme="nexara"] .tap-cue,
+:root[data-scheme="nexara"] .reset-uses {
+  letter-spacing: 0.18em;
+  color: var(--heading);
+}
+:root[data-scheme="nexara"] .brand h1,
+:root[data-scheme="nexara"] .top-title,
+:root[data-scheme="nexara"] .sheet-name,
+:root[data-scheme="nexara"] .overlay-bar h2,
+:root[data-scheme="nexara"] .card h2,
+:root[data-scheme="nexara"] .card h3,
+:root[data-scheme="nexara"] .settings-section h2,
+:root[data-scheme="nexara"] h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+:root[data-scheme="nexara"] .brand h1,
+:root[data-scheme="nexara"] .top-title {
+  font-size: 18px;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+}
+:root[data-scheme="nexara"] .sheet-name {
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+:root[data-scheme="nexara"] .card,
+:root[data-scheme="nexara"] .icon-btn,
+:root[data-scheme="nexara"] .text-btn,
+:root[data-scheme="nexara"] .primary,
+:root[data-scheme="nexara"] .ghost,
+:root[data-scheme="nexara"] .danger,
+:root[data-scheme="nexara"] .choice,
+:root[data-scheme="nexara"] .stepper button,
+:root[data-scheme="nexara"] input[type="text"],
+:root[data-scheme="nexara"] input[type="search"],
+:root[data-scheme="nexara"] input[type="number"],
+:root[data-scheme="nexara"] input[type="password"],
+:root[data-scheme="nexara"] textarea,
+:root[data-scheme="nexara"] select,
+:root[data-scheme="nexara"] .points .figure,
+:root[data-scheme="nexara"] .points .check,
+:root[data-scheme="nexara"] .stat-grid > *,
+:root[data-scheme="nexara"] .move-grid > *,
+:root[data-scheme="nexara"] .roll-row,
+:root[data-scheme="nexara"] .die,
+:root[data-scheme="nexara"] .portrait-frame,
+:root[data-scheme="nexara"] .portrait-preview,
+:root[data-scheme="nexara"] .nudge,
+:root[data-scheme="nexara"] .trait-card,
+:root[data-scheme="nexara"] .pin-btn,
+:root[data-scheme="nexara"] .chips button,
+:root[data-scheme="nexara"] .chip,
+:root[data-scheme="nexara"] .issue,
+:root[data-scheme="nexara"] .banner,
+:root[data-scheme="nexara"] .steps button,
+:root[data-scheme="nexara"] .roll-chip,
+:root[data-scheme="nexara"] .badge,
+:root[data-scheme="nexara"] .status-pill,
+:root[data-scheme="nexara"] .switch,
+:root[data-scheme="nexara"] .meter,
+:root[data-scheme="nexara"] .scheme-swatch {
+  border-radius: 2px;
+}
+:root[data-scheme="nexara"] .switch::after { border-radius: 1px; }
+:root[data-scheme="nexara"] .card,
+:root[data-scheme="nexara"] .choice,
+:root[data-scheme="nexara"] .trait-card {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+:root[data-scheme="nexara"] .card,
+:root[data-scheme="nexara"] .settings-section {
+  border-top: 2px solid var(--brass);
+}
+:root[data-scheme="nexara"] .settings-section {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--brass);
+  padding: 14px;
+}
+:root[data-scheme="nexara"] .points .figure b,
+:root[data-scheme="nexara"] .stat-value,
+:root[data-scheme="nexara"] .stat-grid b,
+:root[data-scheme="nexara"] .move-grid b,
+:root[data-scheme="nexara"] .roll-tile b,
+:root[data-scheme="nexara"] .hero-dice b,
+:root[data-scheme="nexara"] .vital-count,
+:root[data-scheme="nexara"] .roll-total {
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+:root[data-scheme="nexara"] .barrier-count { color: var(--brass); }
+:root[data-scheme="nexara"] .meter-fill.barrier { background: var(--cyan-dim); }
+:root[data-scheme="nexara"] .die.hero {
+  border-color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 18%, var(--bg-2));
+  color: var(--brass);
+}
+:root[data-scheme="nexara"] :focus-visible { outline-color: var(--brass); }
+
+/* Classic: original bashcreator.net */
+:root[data-scheme="classic"] {
+  color-scheme: dark;
+  --bg: #121417;
+  --bg-2: #181b1f;
+  --bg-3: #1c2026;
+  --line: #1f5368;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --brass: #0d6efd;
+  --brass-ink: #ffffff;
+  --heading: #6bc5f8;
+  --good: #5ee0b5;
+  --bad: #ff8b9a;
+  --warn: #f0c36a;
+  --shadow: none;
+  --display: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive, sans-serif;
+  --body: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 8px;
+}
+:root[data-scheme="classic"][data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f6f9;
+  --bg-2: #ffffff;
+  --bg-3: #e6eef4;
+  --line: #2b6f8a;
+  --text: #1f2933;
+  --muted: #52606d;
+  --brass: #0d6efd;
+  --brass-ink: #ffffff;
+  --heading: #0b6aa8;
+  --good: #0f7a4a;
+  --bad: #b4233d;
+  --warn: #8a5a08;
+  --shadow: 0 8px 20px rgba(15, 40, 60, 0.08);
+}
+:root[data-scheme="classic"] .app-frame {
+  background: var(--bg);
+}
+:root[data-scheme="classic"] .kicker {
+  font-family: var(--display);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: var(--heading);
+}
+:root[data-scheme="classic"] .brand h1,
+:root[data-scheme="classic"] .top-title,
+:root[data-scheme="classic"] .sheet-name,
+:root[data-scheme="classic"] .overlay-bar h2,
+:root[data-scheme="classic"] .card h2,
+:root[data-scheme="classic"] .card h3,
+:root[data-scheme="classic"] .settings-section h2,
+:root[data-scheme="classic"] h2 {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--heading);
+}
+:root[data-scheme="classic"] .brand h1,
+:root[data-scheme="classic"] .top-title {
+  font-size: 22px;
+  line-height: 1.15;
+}
+:root[data-scheme="classic"] .sheet-name {
+  font-size: 32px;
+  line-height: 1.05;
+}
+:root[data-scheme="classic"] .card,
+:root[data-scheme="classic"] .icon-btn,
+:root[data-scheme="classic"] .text-btn,
+:root[data-scheme="classic"] .primary,
+:root[data-scheme="classic"] .ghost,
+:root[data-scheme="classic"] .danger,
+:root[data-scheme="classic"] .choice,
+:root[data-scheme="classic"] .stepper button,
+:root[data-scheme="classic"] input[type="text"],
+:root[data-scheme="classic"] input[type="search"],
+:root[data-scheme="classic"] input[type="number"],
+:root[data-scheme="classic"] input[type="password"],
+:root[data-scheme="classic"] textarea,
+:root[data-scheme="classic"] select,
+:root[data-scheme="classic"] .points .figure,
+:root[data-scheme="classic"] .points .check,
+:root[data-scheme="classic"] .stat-grid > *,
+:root[data-scheme="classic"] .move-grid > *,
+:root[data-scheme="classic"] .roll-row,
+:root[data-scheme="classic"] .die,
+:root[data-scheme="classic"] .portrait-frame,
+:root[data-scheme="classic"] .portrait-preview,
+:root[data-scheme="classic"] .nudge,
+:root[data-scheme="classic"] .trait-card,
+:root[data-scheme="classic"] .pin-btn,
+:root[data-scheme="classic"] .issue,
+:root[data-scheme="classic"] .banner,
+:root[data-scheme="classic"] .scheme-swatch {
+  border-radius: 8px;
+}
+:root[data-scheme="classic"] .card,
+:root[data-scheme="classic"] .choice,
+:root[data-scheme="classic"] .trait-card,
+:root[data-scheme="classic"] .roll-row,
+:root[data-scheme="classic"] .stat-grid > *,
+:root[data-scheme="classic"] .move-grid > * {
+  border-color: #2b6f8a;
+}
+:root[data-scheme="classic"][data-theme="light"] .card,
+:root[data-scheme="classic"][data-theme="light"] .choice,
+:root[data-scheme="classic"][data-theme="light"] .trait-card,
+:root[data-scheme="classic"][data-theme="light"] .roll-row,
+:root[data-scheme="classic"][data-theme="light"] .stat-grid > *,
+:root[data-scheme="classic"][data-theme="light"] .move-grid > * {
+  border-color: #2b6f8a;
+}
+:root[data-scheme="classic"] .primary {
+  background: #0d6efd;
+  color: #ffffff;
+  border-color: #1a73e8;
+}
+:root[data-scheme="classic"] .primary:hover { background: #1a73e8; }
+:root[data-scheme="classic"] .settings-section {
+  background: var(--bg-2);
+  border: 1px solid #2b6f8a;
+  border-radius: 8px;
+  padding: 14px;
+}
+:root[data-scheme="classic"] .points .figure b,
+:root[data-scheme="classic"] .stat-value,
+:root[data-scheme="classic"] .stat-grid b,
+:root[data-scheme="classic"] .move-grid b,
+:root[data-scheme="classic"] .roll-tile b,
+:root[data-scheme="classic"] .hero-dice b,
+:root[data-scheme="classic"] .vital-count,
+:root[data-scheme="classic"] .roll-total {
+  font-family: var(--body);
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root[data-scheme="classic"] .barrier-count { color: #6bc5f8; }
+:root[data-scheme="classic"][data-theme="light"] .barrier-count { color: #0b6aa8; }
+:root[data-scheme="classic"] .meter-fill.barrier { background: #5bc0de; }
+:root[data-scheme="classic"] .die.hero {
+  border-color: #6bc5f8;
+  background: color-mix(in srgb, #0d6efd 28%, var(--bg-2));
+  color: #d7efff;
+}
+:root[data-scheme="classic"][data-theme="light"] .die.hero {
+  color: #0b3d91;
+  background: color-mix(in srgb, #0d6efd 16%, var(--bg-2));
+}
+:root[data-scheme="classic"] :focus-visible { outline-color: #6bc5f8; }
+
+@media print {
+  :root[data-scheme="nexara"],
+  :root[data-scheme="classic"],
+  :root[data-scheme="default"] {
+    --bg: #fff;
+    --bg-2: #fff;
+    --bg-3: #f3f3f3;
+    --text: #111;
+    --muted: #333;
+    --line: #ccc;
+    --heading: #111;
+    --brass: #333;
+  }
+  :root[data-scheme="nexara"] .app-frame,
+  :root[data-scheme="classic"] .app-frame {
+    background: #fff;
+  }
+}

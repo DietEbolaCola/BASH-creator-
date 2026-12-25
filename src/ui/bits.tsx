@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { warnings, type Evaluation } from "../engine/evaluate";
+import { go } from "./router";
 import { useTheme } from "./theme";
 
 export function PointsBar({ evaluation, onIssues }: { evaluation: Evaluation; onIssues: () => void }) {
@@ -93,6 +94,14 @@ export function ThemeButton() {
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-pressed={theme === "light"}>
       {theme === "dark" ? "Light" : "Dark"}
+    </button>
+  );
+}
+
+export function SettingsButton() {
+  return (
+    <button type="button" className="icon-btn" onClick={() => go("/settings")}>
+      Settings
     </button>
   );
 }

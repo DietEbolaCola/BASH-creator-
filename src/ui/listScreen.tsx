@@ -8,7 +8,7 @@ import { partyBundleFilename, toPartyBundle } from "../import/bundle";
 import { toCharacterFile } from "../import/pipeline";
 import { deleteCharacter, listCharacters, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
-import { Overlay, ThemeButton } from "./bits";
+import { Overlay, SettingsButton, ThemeButton } from "./bits";
 import { go } from "./router";
 
 export function ListScreen() {
@@ -117,9 +117,7 @@ export function ListScreen() {
           <span className="kicker">Offline</span>
           <h1>BASH Creator</h1>
         </div>
-        <button type="button" className="icon-btn" onClick={() => go("/settings")}>
-          Rules
-        </button>
+        <SettingsButton />
         <ThemeButton />
       </header>
       <main className="main stack">

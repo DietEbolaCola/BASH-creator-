@@ -1,24 +1,55 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
+import {
+  persistAndApplyAppearance,
+  readColorMode,
+  readColorScheme,
+  type ColorMode,
+  type ColorScheme,
+} from "./themeStore";
 
-type Theme = "dark" | "light";
-const KEY = "bash-creator-theme";
+type ThemeContextValue = {
+  theme: ColorMode;
+  scheme: ColorScheme;
+  toggle: () => void;
+  setTheme: (theme: ColorMode) => void;
+  setScheme: (scheme: ColorScheme) => void;
+};
 
-const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
+const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
+  scheme: "default",
   toggle: () => undefined,
+  setTheme: () => undefined,
+  setScheme: () => undefined,
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(KEY) === "light" ? "light" : "dark"));
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute("content", theme === "dark" ? "#14160f" : "#f4efe4");
-    localStorage.setItem(KEY, theme);
-  }, [theme]);
+  const [theme, setThemeState] = useState<ColorMode>(() => readColorMode());
+  const [scheme, setSchemeState] = useState<ColorScheme>(() => readColorScheme());
+
+  useLayoutEffect(() => {
+    persistAndApplyAppearance(theme, scheme);
+  }, [theme, scheme]);
+
+  const setTheme = (next: ColorMode) => {
+    persistAndApplyAppearance(next, scheme);
+    setThemeState(next);
+  };
+  const setScheme = (next: ColorScheme) => {
+    persistAndApplyAppearance(theme, next);
+    setSchemeState(next);
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggle: () => setTheme((value) => (value === "dark" ? "light" : "dark")) }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        scheme,
+        setTheme,
+        setScheme,
+        toggle: () => setTheme(theme === "dark" ? "light" : "dark"),
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
