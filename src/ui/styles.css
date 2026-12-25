@@ -581,6 +581,16 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
   padding: 12px;
   color: var(--muted);
 }
+.gm-summary {
+  white-space: pre-wrap;
+  font: inherit;
+  margin: 0;
+  color: var(--text);
+}
+.onboarding-focus {
+  border-color: var(--brass);
+  box-shadow: inset 4px 0 0 var(--brass);
+}
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }

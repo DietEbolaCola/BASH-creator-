@@ -181,6 +181,31 @@ function ConceptStep({ character, onChange }: { character: Character; onChange: 
         Table notes
         <textarea value={character.notes} onChange={(event) => patch({ notes: event.target.value })} />
       </label>
+      <h2 style={{ fontFamily: "var(--display)" }}>Campaign</h2>
+      <p className="small muted">Nexara hides Occultism and keeps setting guardrails on later edits.</p>
+      {(
+        [
+          ["general", "General / unset"],
+          ["catalyst", "Catalyst"],
+          ["nexara", "Nexara"],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className="choice"
+          aria-pressed={(character.campaignSetting ?? "general") === id}
+          onClick={() => patch({ campaignSetting: id })}
+        >
+          <strong>{label}</strong>
+        </button>
+      ))}
+      {character.onboardingMeta?.gmSummary ? (
+        <article className="card stack">
+          <h3>GM Summary</h3>
+          <pre className="gm-summary">{character.onboardingMeta.gmSummary}</pre>
+        </article>
+      ) : null}
       <h2 style={{ fontFamily: "var(--display)" }}>Power level</h2>
       {rules.powerLevels.map((level) => (
         <button

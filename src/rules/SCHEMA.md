@@ -88,6 +88,7 @@ Saved characters and the `character` field of an export use `formatVersion: 1`.
   "identity": "",
   "mentalMalfunction": "",
   "notes": "",
+  "campaignSetting": "general",
   "powerLevelName": "Street Level",
   "campaignPoints": 25,
   "stats": { "Brawn": 0, "Agility": 0, "Mind": 0 },
@@ -124,6 +125,8 @@ A power instance:
 - `limitations[]`: `name`, optional `reduction` (Custom), optional `note`
 - `nested`: `null` or `{ "mode": "linked" | "multi-same" | "multi-different" | "multi-suite", "power": <power> }`
 - `sharesLimitationWith`: the other power's `id`, or `null`
+
+`campaignSetting` is optional: `catalyst`, `nexara`, or `general`. Nexara hides Occultism on later edits. `onboardingMeta` stores the questionnaire answers, HS-4 status, chosen variant, GM Summary, and GM flags. Older saves omit both.
 
 Play-state fields are optional. Older saves omit them: `maxHits` and `currentHits` default to the derived Hits (100, or 80 with Age (Old)), `heroDice` defaults to the starting Hero Dice from leftover points, and `barrier` stays off unless the character has Force Field or another barrier power. `portraitUrl` falls back to `imageUrl`. A local portrait may be a compressed data URL. Limited-use advantages may store `used: true` on the advantage, or a `usedAdvantages` map keyed by advantage id or name. Older saves and bashcreator.net imports omit both and load as unused.
 

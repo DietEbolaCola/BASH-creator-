@@ -1,0 +1,882 @@
+[
+  {
+    "name": "Example A - Catalyst: 'The Brass Kestrel' (gadget vigilante)",
+    "campaign": "Catalyst",
+    "campaign_points": 30,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 4,
+      "Mind": 2
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 5,
+        "base_cost": 5,
+        "enhancements": [
+          {
+            "name": "Range (Long)",
+            "cost": 3
+          },
+          {
+            "name": "Extra Effect",
+            "cost": 1
+          },
+          {
+            "name": "Area (Burst)",
+            "size": "Small (2x2)",
+            "cost": 1
+          }
+        ],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 9
+      },
+      {
+        "name": "Danger Sense",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Swinging",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 1
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Contacts"
+    ],
+    "disadvantages": [
+      "Secret"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Streetwise",
+          "slots": 1,
+          "specialties": [
+            "Gather Information"
+          ]
+        },
+        {
+          "skill": "Investigation",
+          "slots": 1,
+          "specialties": [
+            "Finding Clues"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 2,
+          "specialties": [
+            "Acrobatics"
+          ]
+        },
+        {
+          "skill": "Stealth",
+          "slots": 2,
+          "specialties": [
+            "Shadowing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 13,
+      "weakness_refund": 0,
+      "total_points": 29,
+      "hero_points": 1
+    }
+  },
+  {
+    "name": "Example A simpler variant",
+    "campaign": "Catalyst",
+    "campaign_points": 30,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 4,
+      "Mind": 2
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 4,
+        "base_cost": 4,
+        "enhancements": [
+          {
+            "name": "Range (Mid)",
+            "cost": 2
+          }
+        ],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 5
+      },
+      {
+        "name": "Danger Sense",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Swinging",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 1
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Contacts"
+    ],
+    "disadvantages": [
+      "Secret"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Streetwise",
+          "slots": 2,
+          "specialties": [
+            "Gather Information"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 2,
+          "specialties": [
+            "Acrobatics"
+          ]
+        },
+        {
+          "skill": "Stealth",
+          "slots": 2,
+          "specialties": [
+            "Shadowing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 9,
+      "weakness_refund": 0,
+      "total_points": 25,
+      "hero_points": 5
+    }
+  },
+  {
+    "name": "Example A toolbox variant",
+    "campaign": "Catalyst",
+    "campaign_points": 30,
+    "complexity": "toolbox",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 4,
+      "Mind": 2
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 4,
+        "base_cost": 4,
+        "enhancements": [
+          {
+            "name": "Range (Mid)",
+            "cost": 2
+          }
+        ],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 5
+      },
+      {
+        "name": "Danger Sense",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Swinging",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 1
+      },
+      {
+        "name": "Deflect",
+        "level": 1,
+        "base_cost": 1,
+        "enhancements": [],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 1
+      },
+      {
+        "name": "Keen Senses",
+        "level": 1,
+        "base_cost": 1,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 1
+      },
+      {
+        "name": "Gliding",
+        "level": 1,
+        "base_cost": 1,
+        "enhancements": [],
+        "limitations": [
+          {
+            "name": "Gadget (Easily Taken)",
+            "reduction": 1
+          }
+        ],
+        "cost": 1
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Contacts"
+    ],
+    "disadvantages": [
+      "Secret"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Streetwise",
+          "slots": 1,
+          "specialties": [
+            "Gather Information"
+          ]
+        },
+        {
+          "skill": "Investigation",
+          "slots": 1,
+          "specialties": [
+            "Finding Clues"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 2,
+          "specialties": [
+            "Acrobatics"
+          ]
+        },
+        {
+          "skill": "Stealth",
+          "slots": 2,
+          "specialties": [
+            "Shadowing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 12,
+      "weakness_refund": 0,
+      "total_points": 28,
+      "hero_points": 2
+    }
+  },
+  {
+    "name": "Example B - Nexara: 'Halo' (Grid performer, nanotech suit)",
+    "campaign": "Nexara",
+    "campaign_points": 30,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 2,
+      "Mind": 4
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 4,
+        "base_cost": 4,
+        "enhancements": [
+          {
+            "name": "Range (Mid)",
+            "cost": 2
+          }
+        ],
+        "limitations": [],
+        "cost": 6
+      },
+      {
+        "name": "Force Field",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Flight",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Celebrity"
+    ],
+    "disadvantages": [
+      "Public ID"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Technology",
+          "slots": 2,
+          "specialties": [
+            "Modify"
+          ]
+        },
+        {
+          "skill": "Commerce",
+          "slots": 1,
+          "specialties": [
+            "Bargaining"
+          ]
+        },
+        {
+          "skill": "Deception",
+          "slots": 1,
+          "specialties": [
+            "Detect Deception"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Perform",
+          "slots": 2,
+          "specialties": [
+            "Singing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 12,
+      "weakness_refund": 0,
+      "total_points": 28,
+      "hero_points": 2
+    }
+  },
+  {
+    "name": "Example B simpler variant",
+    "campaign": "Nexara",
+    "campaign_points": 30,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 2,
+      "Mind": 4
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [
+          {
+            "name": "Range (Mid)",
+            "cost": 2
+          }
+        ],
+        "limitations": [],
+        "cost": 5
+      },
+      {
+        "name": "Force Field",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Flight",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Celebrity"
+    ],
+    "disadvantages": [
+      "Public ID"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Technology",
+          "slots": 2,
+          "specialties": [
+            "Modify"
+          ]
+        },
+        {
+          "skill": "Commerce",
+          "slots": 1,
+          "specialties": [
+            "Bargaining"
+          ]
+        },
+        {
+          "skill": "Deception",
+          "slots": 1,
+          "specialties": [
+            "Detect Deception"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Perform",
+          "slots": 2,
+          "specialties": [
+            "Singing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 10,
+      "weakness_refund": 0,
+      "total_points": 26,
+      "hero_points": 4
+    }
+  },
+  {
+    "name": "Example B toolbox variant",
+    "campaign": "Nexara",
+    "campaign_points": 30,
+    "complexity": "toolbox",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 2,
+      "Mind": 4
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [
+          {
+            "name": "Range (Mid)",
+            "cost": 2
+          }
+        ],
+        "limitations": [],
+        "cost": 5
+      },
+      {
+        "name": "Force Field",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      },
+      {
+        "name": "Flight",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      },
+      {
+        "name": "Illusion",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      },
+      {
+        "name": "Mind Shield",
+        "level": 1,
+        "base_cost": 1,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 1
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Celebrity"
+    ],
+    "disadvantages": [
+      "Public ID"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Technology",
+          "slots": 2,
+          "specialties": [
+            "Modify"
+          ]
+        },
+        {
+          "skill": "Commerce",
+          "slots": 1,
+          "specialties": [
+            "Bargaining"
+          ]
+        },
+        {
+          "skill": "Deception",
+          "slots": 1,
+          "specialties": [
+            "Detect Deception"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Perform",
+          "slots": 2,
+          "specialties": [
+            "Singing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 16,
+      "power_points": 12,
+      "weakness_refund": 0,
+      "total_points": 28,
+      "hero_points": 2
+    }
+  },
+  {
+    "name": "Tier template 15 - Catalyst bruiser, elite training, streamlined",
+    "campaign": "Catalyst",
+    "campaign_points": 15,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 2,
+      "Agility": 1,
+      "Mind": 1
+    },
+    "powers": [
+      {
+        "name": "Special Attack",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Armor",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Never Surrender"
+    ],
+    "disadvantages": [
+      "Duty"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Military",
+          "slots": 1,
+          "specialties": [
+            "Tactics"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 1,
+          "specialties": [
+            "Climbing"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 8,
+      "power_points": 5,
+      "weakness_refund": 0,
+      "total_points": 13,
+      "hero_points": 2
+    }
+  },
+  {
+    "name": "Tier template 15 - Nexara speedster with weakness, streamlined",
+    "campaign": "Nexara",
+    "campaign_points": 15,
+    "complexity": "streamlined",
+    "stats": {
+      "Brawn": 1,
+      "Agility": 2,
+      "Mind": 1
+    },
+    "powers": [
+      {
+        "name": "Super Speed",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Deflect",
+        "level": 2,
+        "base_cost": 2,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 2
+      }
+    ],
+    "weaknesses": [
+      {
+        "name": "Damaging Weakness",
+        "refund": 2
+      }
+    ],
+    "advantages": [
+      "Dumb Luck"
+    ],
+    "disadvantages": [
+      "Ward"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Streetwise",
+          "slots": 1,
+          "specialties": [
+            "Shortcuts"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 2,
+          "specialties": [
+            "Running"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 8,
+      "power_points": 5,
+      "weakness_refund": 2,
+      "total_points": 11,
+      "hero_points": 4
+    }
+  },
+  {
+    "name": "Tier template 60 - Catalyst mystic, streamlined",
+    "campaign": "Catalyst",
+    "campaign_points": 60,
+    "complexity": "toolbox",
+    "stats": {
+      "Brawn": 3,
+      "Agility": 4,
+      "Mind": 5
+    },
+    "powers": [
+      {
+        "name": "Flight",
+        "level": 5,
+        "base_cost": 5,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 5
+      },
+      {
+        "name": "Special Attack",
+        "level": 5,
+        "base_cost": 5,
+        "enhancements": [
+          {
+            "name": "Range (Long)",
+            "cost": 3
+          },
+          {
+            "name": "Extra Effect",
+            "cost": 1
+          }
+        ],
+        "limitations": [],
+        "cost": 9
+      },
+      {
+        "name": "Force Field",
+        "level": 5,
+        "base_cost": 5,
+        "enhancements": [
+          {
+            "name": "Area (Burst)",
+            "size": "Medium (5x5)",
+            "cost": 2
+          }
+        ],
+        "limitations": [],
+        "cost": 7
+      },
+      {
+        "name": "X Mastery",
+        "level": 5,
+        "base_cost": 5,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 5
+      },
+      {
+        "name": "Mind Shield",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Armor",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      },
+      {
+        "name": "Danger Sense",
+        "level": 3,
+        "base_cost": 3,
+        "enhancements": [],
+        "limitations": [],
+        "cost": 3
+      }
+    ],
+    "weaknesses": [],
+    "advantages": [
+      "Mentor",
+      "Versatile"
+    ],
+    "disadvantages": [
+      "Secret",
+      "Duty"
+    ],
+    "skills": {
+      "mental": [
+        {
+          "skill": "Occultism",
+          "slots": 3,
+          "specialties": [
+            "Rituals"
+          ]
+        },
+        {
+          "skill": "Humanities",
+          "slots": 2,
+          "specialties": [
+            "Religion"
+          ]
+        }
+      ],
+      "physical": [
+        {
+          "skill": "Athletics",
+          "slots": 4,
+          "specialties": [
+            "Acrobatics"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "stat_points": 24,
+      "power_points": 35,
+      "weakness_refund": 0,
+      "total_points": 59,
+      "hero_points": 1
+    }
+  }
+]

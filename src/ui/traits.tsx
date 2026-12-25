@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { sourceLabel } from "../engine/house";
 import { now, uid, type Character, type SkillPick } from "../model/character";
+import { catalogSkills } from "../onboarding/guardrails";
 import { rules } from "../rules/load";
 import type { StatName } from "../rules/types";
 import { NumberStepper, Overlay } from "./bits";
@@ -179,7 +180,7 @@ export function SkillStep({ character, onChange }: { character: Character; onCha
       {adding ? (
         <Overlay title={adding === "mental" ? "Mental skill" : "Physical skill"} onClose={() => setAdding(null)}>
           <div className="stack">
-            {Object.keys(rules.skills[adding].skills)
+            {catalogSkills(rules.skills[adding].skills, character.campaignSetting)
               .filter((name) => !character.skills[adding].some((skill) => skill.skill === name))
               .map((name) => (
                 <button

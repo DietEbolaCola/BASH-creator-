@@ -33,6 +33,8 @@ export type PowerInstance = {
   limitations: LimitationPick[];
   nested: { mode: NestMode; power: PowerInstance } | null;
   sharesLimitationWith: string | null;
+  /** True when this power comes from a detachable gadget. Nexara suits and wearables leave this unset. */
+  detachableGadget?: boolean;
 };
 
 export type SkillPick = {
@@ -116,6 +118,8 @@ export type ConditionToggle = {
   powerId?: string;
 };
 
+export type CampaignSetting = "catalyst" | "nexara" | "general";
+
 export type Character = {
   id: string;
   formatVersion: 1;
@@ -124,6 +128,10 @@ export type Character = {
   identity: string;
   mentalMalfunction: string;
   notes: string;
+  /** Campaign tag. Nexara keeps Occultism hidden on later edits. Missing on older saves. */
+  campaignSetting?: CampaignSetting;
+  /** Questionnaire record and GM Summary. Missing on older saves. */
+  onboardingMeta?: import("../onboarding/types").OnboardingMeta;
   /** Portrait URL from an import. Kept in sync with portraitUrl when a portrait is set. */
   imageUrl: string;
   /** Display portrait: a remote image URL or a compressed data URL. */

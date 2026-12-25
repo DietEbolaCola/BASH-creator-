@@ -405,8 +405,26 @@ export function SheetScreen({ id }: { id: string }) {
         <section className="card stack">
           <h2>Mental malfunction</h2>
           <p>{character.mentalMalfunction.trim() || "None written down."}</p>
-          {character.notes.trim() ? <p className="small muted">{character.notes}</p> : null}
+          {character.notes.trim() ? <p className="small muted gm-summary">{character.notes}</p> : null}
         </section>
+        {character.onboardingMeta?.gmSummary ? (
+          <section className="card stack">
+            <h2>GM Summary</h2>
+            <pre className="gm-summary">{character.onboardingMeta.gmSummary}</pre>
+            <button
+              type="button"
+              className="ghost no-print"
+              onClick={() => {
+                void navigator.clipboard.writeText(character.onboardingMeta?.gmSummary ?? "").then(
+                  () => setStatus("GM Summary copied."),
+                  () => setStatus("Copy failed. Select the summary text instead."),
+                );
+              }}
+            >
+              Copy GM Summary
+            </button>
+          </section>
+        ) : null}
         {evaluation.issues.length ? (
           <section className="stack">
             {evaluation.issues.map((item, index) => (
