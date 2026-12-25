@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { STEPS, type StepId } from "../model/character";
 import { ImportScreen } from "./importScreen";
 import { ListScreen } from "./listScreen";
+import { OnboardingScreen } from "./onboarding";
 import { SettingsScreen } from "./settings";
 import { SheetScreen } from "./sheet";
 import { Wizard } from "./wizard";
@@ -10,6 +11,7 @@ export type Route =
   | { name: "list" }
   | { name: "settings" }
   | { name: "import" }
+  | { name: "onboarding" }
   | { name: "wizard"; id: string; step: StepId }
   | { name: "sheet"; id: string };
 
@@ -18,6 +20,7 @@ export function parseHash(hash: string): Route {
   if (path === "/" || path === "") return { name: "list" };
   if (path === "/settings") return { name: "settings" };
   if (path === "/import") return { name: "import" };
+  if (path === "/onboarding") return { name: "onboarding" };
   const wizard = path.match(/^\/c\/([^/]+)\/edit\/([^/]+)$/);
   if (wizard) {
     const step = wizard[2] === "artifacts" ? "equipment" : wizard[2];
@@ -48,6 +51,7 @@ export function Router() {
   }, []);
   if (route.name === "settings") return <SettingsScreen />;
   if (route.name === "import") return <ImportScreen />;
+  if (route.name === "onboarding") return <OnboardingScreen />;
   if (route.name === "wizard") return <Wizard id={route.id} step={route.step} />;
   if (route.name === "sheet") return <SheetScreen id={route.id} />;
   return <ListScreen />;

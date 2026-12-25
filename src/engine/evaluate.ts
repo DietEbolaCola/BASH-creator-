@@ -901,6 +901,8 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
       const specialties = catalog[pick.skill];
       if (!specialties) {
         issues.push(issue("warning", "unknown-power", `Unknown ${category} skill "${pick.skill}".`, "skills"));
+      } else if (character.campaignSetting === "nexara" && pick.skill === "Occultism") {
+        issues.push(issue("warning", "nexara-occultism", "Occultism is not allowed for Nexara characters.", "skills"));
       } else {
         for (const specialty of pick.specialties) {
           if (!specialties.includes(specialty)) {
@@ -933,6 +935,19 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
   const total = statPoints + powerPoints - weaknessRefund;
   const heroPoints = Math.max(0, campaign - total);
   const setbacks = Math.max(0, total - campaign);
+  if (character.campaignSetting === "nexara") {
+    for (const power of character.powers) {
+      if (
+        power.name === "Teleportation (Dimensional)" ||
+        power.name === "Ghost Form (Astral Projection)" ||
+        power.name === "Clairvoyance" ||
+        power.name === "Summoning" ||
+        power.name === "Summoning (Animation)"
+      ) {
+        issues.push(issue("warning", "nexara-power", `${power.name} is outside Nexara starter guardrails.`, `powers.${power.id}`));
+      }
+    }
+  }
   const humanities = character.skills.mental.find((skill) => skill.skill === "Humanities");
   const play = computeDerivedBundle(character.stats, powerLines, {
     ageOld: hasDisadvantage("Age (Old)"),

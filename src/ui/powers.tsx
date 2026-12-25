@@ -4,6 +4,7 @@ import { sourceLabel } from "../engine/house";
 import { useHouse } from "./houseContext";
 import { blankPower, needsStatChoice, now, type Character, type EnhancementPick, type PowerInstance } from "../model/character";
 import { allowedLevels } from "../rules/levels";
+import { NEXARA_BLOCKED_POWERS } from "../onboarding/guardrails";
 import { rules } from "../rules/load";
 import type { ModifierDef, StatName } from "../rules/types";
 import { NumberStepper, Overlay } from "./bits";
@@ -35,7 +36,9 @@ export function PowersStep({ character, onChange }: { character: Character; onCh
   const [adding, setAdding] = useState(false);
   const [modFor, setModFor] = useState<{ id: string; kind: "extra" | "limit" } | null>(null);
   const [nestFor, setNestFor] = useState<string | null>(null);
-  const powers = catalogPowers(rules, house);
+  const powers = catalogPowers(rules, house).filter(
+    (power) => character.campaignSetting !== "nexara" || !NEXARA_BLOCKED_POWERS.has(power.name),
+  );
 
   return (
     <div className="stack">

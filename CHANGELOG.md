@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.8
+
+- New Player Wizard on the character list walks a first-time player through World & Vibe, Combat & Powers, and Confirm. Experienced players can still open New Character and skip the questionnaire.
+- Stage 3 offers Primary, Simpler, and Toolbox/Alternate starter cards with point totals, Hero Points, powers, and derived numbers. Loading a card fills the editable character editor.
+- Catalyst and Nexara each start at 30 CP. The generator also builds legal 15 CP and 60 CP starters. Danger Sense stays 3 CP.
+- Nexara starters hide magic, artifacts, heritage, implants, and Occultism. Nexara suits and wearables do not take Gadget (Easily Taken). Occultism stays hidden on later Nexara edits. Harmony scoring stays off this wizard.
+- Each loaded starter keeps a GM Summary on the sheet and in table notes, with copy for sharing.
+- The character sheet has a sticky Shortcuts bar. Star a power or skill to pin it, then switch to Shortcuts only so unpinned powers and skills drop out of the scroll. Pins save with the character and survive JSON and Party Bundle import.
+
 ## 0.1.7
 
 - Import can take several `.json` files at once from the phone's Files app. Each file may be a BASH Creator character, a bashcreator.net export, or a Party Bundle. Paste also accepts a Party Bundle or a JSON array of characters. If one file is malformed, the valid files still import and the summary names the files that failed.

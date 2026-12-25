@@ -124,7 +124,10 @@ export function ListScreen() {
       </header>
       <main className="main stack">
         <p className="muted">A phone sheet for one table. Portrait wiki lookup is the only optional network call.</p>
-        <button type="button" className="primary" onClick={() => void create()}>
+        <button type="button" className="primary" onClick={() => go("/onboarding")}>
+          New Player Wizard
+        </button>
+        <button type="button" className="ghost" onClick={() => void create()}>
           New character
         </button>
         <button type="button" className="ghost" onClick={() => go("/import")}>

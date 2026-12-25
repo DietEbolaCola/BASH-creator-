@@ -10,6 +10,7 @@ import {
   type SkillPick,
 } from "../model/character";
 import { coerceConditions } from "../model/conditions";
+import { shortcutIdsOf } from "../model/shortcuts";
 import { artifactsFromEquipment, coerceEquipment, migrateEquipment } from "../model/equipment";
 import type { StatName } from "../rules/types";
 
@@ -68,6 +69,7 @@ export function coercePower(value: unknown): PowerInstance | null {
       })
     : [];
   power.sharesLimitationWith = typeof row.sharesLimitationWith === "string" ? row.sharesLimitationWith : null;
+  if (row.detachableGadget === true) power.detachableGadget = true;
   const nested = record(row.nested);
   if (nested && typeof nested.mode === "string" && MODES.has(nested.mode)) {
     const child = coercePower(nested.power);
@@ -177,6 +179,43 @@ function coerceStats(value: unknown): Record<StatName, number> | null {
   };
 }
 
+function coerceOnboardingMeta(value: unknown): Character["onboardingMeta"] {
+  const row = record(value);
+  if (!row) return undefined;
+  const campaign = row.campaign === "catalyst" || row.campaign === "nexara" ? row.campaign : null;
+  const tier = row.tier === 15 || row.tier === 30 || row.tier === 60 ? row.tier : null;
+  if (!campaign || !tier) return undefined;
+  const answers = record(row.answers);
+  if (!answers) return undefined;
+  const hs4Status =
+    row.hs4Status === "completed" || row.hs4Status === "skipped" || row.hs4Status === "not_offered"
+      ? row.hs4Status
+      : "not_offered";
+  const chosenVariant =
+    row.chosenVariant === "primary" || row.chosenVariant === "simpler" || row.chosenVariant === "alternate"
+      ? row.chosenVariant
+      : "primary";
+  const flags = Array.isArray(row.flags)
+    ? row.flags.flatMap((item) => {
+        const flag = record(item);
+        if (!flag || typeof flag.code !== "string" || typeof flag.message !== "string") return [];
+        return [{ code: flag.code, message: flag.message }];
+      })
+    : [];
+  return {
+    campaign,
+    tier,
+    answers: answers as NonNullable<Character["onboardingMeta"]>["answers"],
+    hs4Status,
+    chosenVariant,
+    gmSummary: text(row.gmSummary),
+    flags,
+    generatedAt: text(row.generatedAt, now()),
+    answersChangedAfterLoad: row.answersChangedAfterLoad === true ? true : undefined,
+    editedAfterFill: row.editedAfterFill === true ? true : undefined,
+  };
+}
+
 export function coerceCharacter(value: unknown): Character | null {
   const row = record(value);
   if (!row) return null;
@@ -191,7 +230,7 @@ export function coerceCharacter(value: unknown): Character | null {
   const maxHits = optionalWhole(row.maxHits);
   const heroDice = optionalWhole(row.heroDice);
   const barrier = coerceBarrier(row.barrier);
-  return {
+  const character: Character = {
     id: text(row.id, uid()),
     formatVersion: 1,
     name: text(row.name),
@@ -199,6 +238,11 @@ export function coerceCharacter(value: unknown): Character | null {
     identity: text(row.identity),
     mentalMalfunction: text(row.mentalMalfunction),
     notes: text(row.notes),
+    campaignSetting:
+      row.campaignSetting === "catalyst" || row.campaignSetting === "nexara" || row.campaignSetting === "general"
+        ? row.campaignSetting
+        : undefined,
+    onboardingMeta: coerceOnboardingMeta(row.onboardingMeta),
     imageUrl: imageUrl || portraitUrl,
     portraitUrl: portraitUrl || undefined,
     portraitSourceUrl: text(row.portraitSourceUrl) || undefined,
@@ -240,7 +284,13 @@ export function coerceCharacter(value: unknown): Character | null {
     barrier,
     heroDice: heroDice != null && heroDice >= 0 ? heroDice : undefined,
     conditions: coerceConditions(row.conditions),
+    shortcutIds: Array.isArray(row.shortcutIds)
+      ? row.shortcutIds.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      : undefined,
     createdAt: text(row.createdAt, stamp),
     updatedAt: text(row.updatedAt, stamp),
   };
+  const pruned = shortcutIdsOf(character);
+  character.shortcutIds = Array.isArray(row.shortcutIds) ? pruned : pruned.length ? pruned : undefined;
+  return character;
 }

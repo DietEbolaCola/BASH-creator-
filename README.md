@@ -7,11 +7,13 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 ## What you can do
 
 - Walk a character from concept through stats, powers, advantages, disadvantages, weaknesses, skills, equipment, and review.
+- New Player Wizard on the character list asks plain-language Catalyst or Nexara questions, then offers two or three legal starter builds. Loading a card fills the same editor. Experienced players can skip it with New Character.
 - Tap a stat, power, skill, or combat number on the sheet to roll it with BASH! UE exploding dice. Equipment is campaign gear at 0 Character Points. Artifacts sit in that inventory, and custom gear can add dice or modifiers to chosen rolls.
 - Flip player-defined condition toggles on the sheet or in the Roll Calculator. Active toggles change stats, derived combat numbers, power levels, and roll modifiers until you turn them off. They do not change the point cost.
 - Track live Hits and optional Barrier Hits on the sheet. Spend Hero Dice from the sheet or from the Roll Calculator. Limited-use advantages can be marked Used during an issue.
 - Add a portrait from a Miraheze or Fandom wiki page, a direct image URL, or a local file stored on the device.
 - Watch the point total. Leftover points are Hero Points. Spending past the campaign budget is Setbacks, not a blocked save.
+- Star a power or skill on the sheet to pin it. The sticky Shortcuts bar switches between every ability and the pinned list.
 - Keep several characters on the phone. Duplicate, rename, delete.
 - Export JSON, plain text, or a PDF. Import one or more BASH Creator files, bashcreator.net exports, or a Party Bundle from the phone's Files app, or paste that JSON. Re-importing can update a saved sheet or keep a new copy.
 - Export Party Bundle from the character list to share every selected character as one `.json` file.
@@ -38,7 +40,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.7.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.8.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -46,7 +48,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.7.apk
+adb install -r bash-creator-v0.1.8.apk
 ```
 
 ## Rebuild
@@ -58,7 +60,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.7.apk` and `bash-creator-pwa-v0.1.7.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.8.apk` and `bash-creator-pwa-v0.1.8.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
@@ -70,7 +72,7 @@ GitHub Actions workflow `.github/workflows/android-apk.yml` repeats the same che
 npm test
 ```
 
-`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak. `src/import/bundle.test.ts` covers Party Bundle round-trip, mixed multi-file import, duplicate update versus copies, and a malformed file beside valid ones.
+`src/engine/samples.test.ts` loads the three sample characters under `COREBOOK_PRESET` and checks totals, derived stats, movement, and an empty warning list. It also checks the table-default Danger Sense prices. `src/engine/house.test.ts` covers free nested powers, the book alternative, the 1-point floor, and a shared limitation. `src/engine/roll.test.ts` covers exploding dice, the multiplier 0 rule, artifact bonus dice, roll modifiers, and Hero Dice. `src/engine/health.test.ts` covers Hits, Barrier overflow, and Soak. `src/model/heroSpend.test.ts` covers Hero Die spend guards. `src/model/advantages.test.ts` covers limited-use advantage tracking and JSON compatibility. `src/portrait/wiki.test.ts` covers Miraheze, Fandom, File:, and direct image URLs. `src/engine/conditions.test.ts` covers condition toggles, Boost pre-fill, derived recomputation, roll modifiers, and JSON compatibility. `src/model/equipment.test.ts` covers artifact migration, equip defaults, and gear effects that target only Mind Defence and Mind Soak. `src/import/bundle.test.ts` covers Party Bundle round-trip, mixed multi-file import, duplicate update versus copies, and a malformed file beside valid ones. `src/onboarding/onboarding.test.ts` covers the New Player Wizard generator, worked examples, Nexara guardrails, and 15 / 30 / 60 CP scaling. `src/model/shortcuts.test.ts` covers pinning powers and skills, Shortcuts-only filtering, and JSON plus Party Bundle round-trips.
 
 ## Known limits
 
