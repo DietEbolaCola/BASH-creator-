@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetRollTargets, type RollTarget } from "../engine/abilities";
 import { applyConditions, formatAdjusted, playMaxHits } from "../engine/conditions";
-import { evaluateCharacter } from "../engine/evaluate";
+import { evaluateCharacter, type Issue } from "../engine/evaluate";
 import { houseSummary } from "../engine/house";
 import { slug, type Character } from "../model/character";
 import {
@@ -22,7 +22,9 @@ import { characterToText } from "../export/text";
 import { toCharacterFile } from "../import/pipeline";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { useHouse } from "./houseContext";
-import { SettingsButton, ThemeButton } from "./bits";
+import { IssueList, SettingsButton, ThemeButton } from "./bits";
+import { requestIssueFocus } from "./issueFocus";
+import { issueJump } from "./issueJump";
 import { EquipmentInventory } from "./equipment";
 import { ConditionPanel, LinkedConditionToggles } from "./conditions";
 import { HealthTracker } from "./healthTracker";
@@ -513,11 +515,15 @@ export function SheetScreen({ id }: { id: string }) {
         ) : null}
         {evaluation.issues.length ? (
           <section className="stack">
-            {evaluation.issues.map((item, index) => (
-              <p key={`${item.code}-${index}`} className={item.severity === "info" ? "issue info" : "issue"}>
-                {item.message}
-              </p>
-            ))}
+            <IssueList
+              evaluation={evaluation}
+              onJump={(item: Issue) => {
+                const jump = issueJump(item);
+                if (!jump) return;
+                requestIssueFocus(jump.anchor);
+                go(`/c/${id}/edit/${jump.step}`);
+              }}
+            />
           </section>
         ) : (
           <p className="muted">No warnings.</p>

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { evaluateCharacter } from "../engine/evaluate";
+import { evaluateCharacter, type Issue } from "../engine/evaluate";
 import { STEPS, now, type Character, type StepId } from "../model/character";
 import { equipmentOf } from "../model/equipment";
 import { rules } from "../rules/load";
 import { getCharacter, saveCharacter } from "../storage/db";
 import { IssueList, NumberStepper, Overlay, PointsBar, ThemeButton } from "./bits";
 import { useHouse } from "./houseContext";
+import { flashIssueAnchor, requestIssueFocus, takeIssueFocus } from "./issueFocus";
+import { issueJump } from "./issueJump";
 import { PowersStep } from "./powers";
 import { go } from "./router";
 import { SkillStep, TraitStep, WeaknessStep } from "./traits";
@@ -43,6 +45,29 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
     () => (character ? evaluateCharacter(character, rules, house) : null),
     [character, house],
   );
+  const characterReady = Boolean(character);
+  useEffect(() => {
+    if (!characterReady) return;
+    const anchor = takeIssueFocus();
+    if (!anchor) return;
+    const handle = window.setTimeout(() => {
+      flashIssueAnchor(anchor);
+    }, 40);
+    return () => window.clearTimeout(handle);
+  }, [characterReady, step]);
+  const jumpToIssue = (issue: Issue) => {
+    const jump = issueJump(issue);
+    setIssuesOpen(false);
+    if (!jump) return;
+    if (jump.step !== step) {
+      requestIssueFocus(jump.anchor);
+      go(`/c/${id}/edit/${jump.step}`);
+      return;
+    }
+    window.setTimeout(() => {
+      flashIssueAnchor(jump.anchor);
+    }, 40);
+  };
   if (missing) {
     return (
       <Screen title="Missing" onBack={() => go("/")}>
@@ -92,7 +117,7 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
         {step === "concept" ? <ConceptStep character={character} onChange={setCharacter} /> : null}
         {step === "stats" ? <StatsStep character={character} onChange={setCharacter} /> : null}
         {step === "powers" ? (
-          <div className="stack">
+          <div className="stack" data-issue-anchor="powers">
             <PowersStep character={character} onChange={setCharacter} />
             <ConditionPanel character={character} onChange={setCharacter} />
           </div>
@@ -104,11 +129,11 @@ export function Wizard({ id, step }: { id: string; step: StepId }) {
         {step === "weaknesses" ? <WeaknessStep character={character} onChange={setCharacter} /> : null}
         {step === "skills" ? <SkillStep character={character} onChange={setCharacter} /> : null}
         {step === "equipment" ? <EquipmentInventory character={character} onChange={setCharacter} /> : null}
-        {step === "review" ? <ReviewStep character={character} onChange={setCharacter} /> : null}
+        {step === "review" ? <ReviewStep character={character} onChange={setCharacter} onJump={jumpToIssue} /> : null}
       </main>
       {issuesOpen ? (
         <Overlay title="Checks" onClose={() => setIssuesOpen(false)}>
-          <IssueList evaluation={evaluation} />
+          <IssueList evaluation={evaluation} onJump={jumpToIssue} />
         </Overlay>
       ) : null}
       </div>
@@ -152,11 +177,11 @@ function Screen({ title, onBack, children }: { title: string; onBack: () => void
 function ConceptStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   const patch = (partial: Partial<Character>) => onChange({ ...character, ...partial, updatedAt: now() });
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor="concept">
       <p className="muted small">
         Unspent campaign points become Hero Points. Points past the total become Setbacks. Neither blocks saving.
       </p>
-      <label className="field">
+      <label className="field" data-issue-anchor="concept-name">
         Name
         <input type="text" value={character.name} onChange={(event) => patch({ name: event.target.value })} />
       </label>
@@ -222,7 +247,7 @@ function ConceptStep({ character, onChange }: { character: Character; onChange: 
           </p>
         </button>
       ))}
-      <div className="card stack">
+      <div className="card stack" data-issue-anchor="concept-campaign">
         <h3>Campaign points</h3>
         <p className="small muted">The Narrator can set a total between the named scales, or above Cosmic.</p>
         <NumberStepper
@@ -242,10 +267,10 @@ function ConceptStep({ character, onChange }: { character: Character; onChange: 
 
 function StatsStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor="stats">
       <p className="muted small">Each stat point costs 2. The three stats run from 0 to 5.</p>
       {rules.stats.map((stat) => (
-        <article key={stat.name} className="card stack">
+        <article key={stat.name} className="card stack" data-issue-anchor={`stat-${stat.name}`}>
           <div className="row">
             <h2 className="grow" style={{ fontFamily: "var(--display)" }}>
               {stat.name}
@@ -273,7 +298,15 @@ function StatsStep({ character, onChange }: { character: Character; onChange: (c
   );
 }
 
-function ReviewStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
+function ReviewStep({
+  character,
+  onChange,
+  onJump,
+}: {
+  character: Character;
+  onChange: (character: Character) => void;
+  onJump: (issue: Issue) => void;
+}) {
   const { house } = useHouse();
   const evaluation = evaluateCharacter(character, rules, house);
   return (
@@ -304,7 +337,7 @@ function ReviewStep({ character, onChange }: { character: Character; onChange: (
         </p>
         <p>Equipment {equipmentOf(character).length} · Campaign Gear · 0 CP</p>
       </article>
-      <IssueList evaluation={evaluation} />
+      <IssueList evaluation={evaluation} onJump={onJump} />
       <button type="button" className="primary" onClick={() => go(`/c/${character.id}/sheet`)}>
         Open character sheet
       </button>

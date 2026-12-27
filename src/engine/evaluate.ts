@@ -109,6 +109,13 @@ function issue(severity: Issue["severity"], code: string, message: string, path:
   return { severity, code, message, path };
 }
 
+export function skillPointBudgetMessage(kind: "mental" | "physical", used: number, allowed: number): string {
+  const noun = kind === "mental" ? "mental skill points" : "physical skill points";
+  const stat = kind === "mental" ? "Mind" : "Agility";
+  if (used > allowed) return `Too many ${noun}: ${used} used, but ${stat} allows ${allowed}.`;
+  return `Too few ${noun}: ${used} used, but ${stat} allows ${allowed}.`;
+}
+
 function applyFloor(raw: number, house: HouseRules): number {
   return Math.max(floorFor(house), raw);
 }
@@ -857,13 +864,10 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
   };
   if (flexible > 0) {
     if (usedMental + usedPhysical !== slotTotal) {
+      const used = usedMental + usedPhysical;
+      const lead = used > slotTotal ? "Too many skill points" : "Too few skill points";
       issues.push(
-        issue(
-          "warning",
-          "skill-slots",
-          `Skill slots used ${usedMental + usedPhysical}, and this build has ${slotTotal}.`,
-          "skills",
-        ),
+        issue("warning", "skill-slots", `${lead}: ${used} used, and this build has ${slotTotal}.`, "skills"),
       );
     }
   } else if (young) {
@@ -872,18 +876,18 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
         issue(
           "warning",
           "skill-slots",
-          `Age (Young) drops one slot. Use ${slotTotal} across mental (up to ${mental}) and physical (up to ${physical}).`,
+          `Age (Young) drops one skill point. Use ${slotTotal} across mental skill points (up to ${mental}) and physical skill points (up to ${physical}).`,
           "skills",
         ),
       );
     }
   } else {
     if (usedMental !== mental) {
-      issues.push(issue("warning", "skill-slots", `Mental slots used ${usedMental}, Mind allows ${mental}.`, "skills"));
+      issues.push(issue("warning", "skill-slots", skillPointBudgetMessage("mental", usedMental, mental), "skills.mental"));
     }
     if (usedPhysical !== physical) {
       issues.push(
-        issue("warning", "skill-slots", `Physical slots used ${usedPhysical}, Agility allows ${physical}.`, "skills"),
+        issue("warning", "skill-slots", skillPointBudgetMessage("physical", usedPhysical, physical), "skills.physical"),
       );
     }
   }
@@ -894,29 +898,30 @@ export function evaluateCharacter(character: Character, rules: Ruleset, house: H
     const stat = category === "mental" ? character.stats.Mind : character.stats.Agility;
     const seenSkills = new Set<string>();
     for (const pick of character.skills[category]) {
+      const skillPath = `skills.${category}.${pick.skill}`;
       if (seenSkills.has(pick.skill)) {
-        issues.push(issue("warning", "duplicate-skill", `${pick.skill} is listed twice.`, "skills"));
+        issues.push(issue("warning", "duplicate-skill", `${pick.skill} is listed twice.`, skillPath));
       }
       seenSkills.add(pick.skill);
       const specialties = catalog[pick.skill];
       if (!specialties) {
-        issues.push(issue("warning", "unknown-power", `Unknown ${category} skill "${pick.skill}".`, "skills"));
+        issues.push(issue("warning", "unknown-power", `Unknown ${category} skill "${pick.skill}".`, skillPath));
       } else if (character.campaignSetting === "nexara" && pick.skill === "Occultism") {
-        issues.push(issue("warning", "nexara-occultism", "Occultism is not allowed for Nexara characters.", "skills"));
+        issues.push(issue("warning", "nexara-occultism", "Occultism is not allowed for Nexara characters.", skillPath));
       } else {
         for (const specialty of pick.specialties) {
           if (!specialties.includes(specialty)) {
             issues.push(
-              issue("info", "skill-specialty", `${specialty} is not on the ${pick.skill} list.`, "skills"),
+              issue("info", "skill-specialty", `${specialty} is not on the ${pick.skill} list.`, skillPath),
             );
           }
         }
       }
       if (pick.slots < 1) {
-        issues.push(issue("warning", "skill-slots", `${pick.skill} needs at least one slot.`, "skills"));
+        issues.push(issue("warning", "skill-slots", `${pick.skill} needs at least one skill point.`, skillPath));
       }
       if (pick.specialties.length < 1) {
-        issues.push(issue("warning", "skill-specialty", `${pick.skill} needs a specialty.`, "skills"));
+        issues.push(issue("warning", "skill-specialty", `${pick.skill} needs a specialty.`, skillPath));
       }
       skillLines.push({
         category,

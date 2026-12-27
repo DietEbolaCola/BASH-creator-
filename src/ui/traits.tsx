@@ -34,7 +34,7 @@ export function TraitStep({
     onChange(updated);
   };
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor={kind}>
       <p className="muted small">
         {selected.length} {kind}. They cost nothing, and the two lists have to be the same length.
       </p>
@@ -83,10 +83,10 @@ export function TraitStep({
 
 export function WeaknessStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor="weaknesses">
       <p className="muted small">A weakness refunds points. More than one is a Narrator call.</p>
       {character.weaknesses.map((weakness) => (
-        <div key={weakness.id} className="card stack">
+        <div key={weakness.id} className="card stack" data-issue-anchor={`weakness-${weakness.id}`}>
           <div className="row">
             <h3 className="grow">{weakness.name}</h3>
             <span className="badge brass">−{rules.weaknessByName.get(weakness.name)?.refund ?? 0}</span>
@@ -149,19 +149,20 @@ export function WeaknessStep({ character, onChange }: { character: Character; on
 export function SkillStep({ character, onChange }: { character: Character; onChange: (character: Character) => void }) {
   const [adding, setAdding] = useState<"mental" | "physical" | null>(null);
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor="skills">
       <p className="muted small">
-        Skills are free. Mental slots start at Mind, physical slots at Agility. Skillful adds 2 slots per level, shared
-        between the two. Age (Young) removes one. Unskilled halves each side.
+        Skills are free. Mental skill points start at Mind, physical skill points at Agility. Skillful adds 2 skill points
+        per level, shared between the two. Age (Young) removes one. Unskilled halves each side.
       </p>
       {(["mental", "physical"] as const).map((category) => (
-        <section key={category} className="stack">
+        <section key={category} className="stack" data-issue-anchor={category === "mental" ? "skills-mental" : "skills-physical"}>
           <h2 style={{ fontFamily: "var(--display)", fontWeight: 600 }}>{category === "mental" ? "Mental" : "Physical"}</h2>
           {character.skills[category].map((skill, index) => (
             <SkillCard
               key={`${skill.skill}-${index}`}
               category={category}
               skill={skill}
+              anchor={`skill-${category}-${skill.skill}`}
               onChange={(next) => {
                 const list = character.skills[category].map((item, i) => (i === index ? next : item));
                 onChange({ ...character, updatedAt: now(), skills: { ...character.skills, [category]: list } });
@@ -211,18 +212,20 @@ export function SkillStep({ character, onChange }: { character: Character; onCha
 function SkillCard({
   category,
   skill,
+  anchor,
   onChange,
   onRemove,
 }: {
   category: "mental" | "physical";
   skill: SkillPick;
+  anchor: string;
   onChange: (skill: SkillPick) => void;
   onRemove: () => void;
 }) {
   const specialties = rules.skills[category].skills[skill.skill] ?? [];
   const stat = category === "mental" ? "Mind" : "Agility";
   return (
-    <article className="card stack">
+    <article className="card stack" data-issue-anchor={anchor}>
       <div className="row">
         <h3 className="grow">{skill.skill}</h3>
         <span className="badge">{stat}</span>

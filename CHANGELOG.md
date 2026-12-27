@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.10
+
+- Checks on the builder, Review, and the sheet are tappable. A warning closes the Checks panel and opens the builder step that can fix it, then highlights that control. The highlight stays as an outline when the phone asks for reduced motion.
+- Mental and physical skill-budget warnings now say mental skill points or physical skill points, and keep the used and allowed numbers. Example: "Too many mental skill points: 3 used, but Mind allows 2."
+
 ## 0.1.9
 
 - Settings is on the character list and the sheet. Appearance holds Color Scheme and Light/Dark. House Rules stay below, ready for more categories later.

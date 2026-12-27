@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { warnings, type Evaluation } from "../engine/evaluate";
+import { warnings, type Evaluation, type Issue } from "../engine/evaluate";
+import { issueJump } from "./issueJump";
 import { go } from "./router";
 import { useTheme } from "./theme";
 
@@ -29,15 +30,40 @@ export function PointsBar({ evaluation, onIssues }: { evaluation: Evaluation; on
   );
 }
 
-export function IssueList({ evaluation }: { evaluation: Evaluation }) {
+export function IssueList({
+  evaluation,
+  onJump,
+}: {
+  evaluation: Evaluation;
+  onJump?: (issue: Issue) => void;
+}) {
   if (evaluation.issues.length === 0) return <p className="muted">Nothing to flag.</p>;
   return (
     <div className="stack">
-      {evaluation.issues.map((item, index) => (
-        <p key={`${item.code}-${index}`} className={item.severity === "info" ? "issue info" : "issue"}>
-          {item.message}
-        </p>
-      ))}
+      {evaluation.issues.map((item, index) => {
+        const jump = onJump ? issueJump(item) : null;
+        const className = item.severity === "info" ? "issue info" : "issue";
+        if (!jump || !onJump) {
+          return (
+            <p key={`${item.code}-${index}`} className={className}>
+              {item.message}
+            </p>
+          );
+        }
+        return (
+          <button
+            key={`${item.code}-${index}`}
+            type="button"
+            className={`${className} issue-jump`}
+            onClick={() => onJump(item)}
+          >
+            <span className="issue-text">{item.message}</span>
+            <span className="issue-chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
