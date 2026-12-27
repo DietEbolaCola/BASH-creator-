@@ -41,7 +41,7 @@ export function PowersStep({ character, onChange }: { character: Character; onCh
   );
 
   return (
-    <div className="stack">
+    <div className="stack" data-issue-anchor="powers">
       <p className="muted small">
         Cost is the level cost, plus enhancements, minus the single strongest limitation. Two 1-point powers can share one
         limitation and cost 1 together.
@@ -157,7 +157,7 @@ function PowerCard({
     return base === 1;
   });
   return (
-    <article className="card stack">
+    <article className="card stack" data-issue-anchor={`power-${power.id}`}>
       <div className="row">
         <div className="grow">
           <h3>{power.name}</h3>
@@ -339,7 +339,7 @@ function PowerCard({
       />
       <p className="small muted">Only the strongest limitation reduces the cost. The others still describe the power.</p>
       {power.nested ? (
-        <div className="card stack">
+        <div className="card stack" data-issue-anchor={`power-${power.nested.power.id}`}>
           <p className="kicker">Nested</p>
           <h3>{power.nested.power.name}</h3>
           {(() => {

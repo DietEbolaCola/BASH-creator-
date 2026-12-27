@@ -72,7 +72,7 @@ for (const stat of ["Brawn", "Agility", "Mind"]) {
 await page.getByText("setbacks").waitFor();
 await page.getByRole("button", { name: /warning/ }).click();
 await page.getByRole("dialog", { name: "Checks" }).waitFor();
-await page.getByText("Mental slots used 0, Mind allows 5.").waitFor();
+await page.getByText("Too few mental skill points: 0 used, but Mind allows 5.").waitFor();
 await page.getByText("setbacks").waitFor();
 await shot("04-validation");
 await page.getByRole("button", { name: "Close" }).click();

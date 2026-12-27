@@ -257,6 +257,32 @@ textarea { min-height: 96px; resize: vertical; }
   color: var(--text);
 }
 .issue.info { background: var(--bg-3); color: var(--muted); }
+button.issue-jump {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid transparent;
+  font: inherit;
+}
+button.issue-jump .issue-text { flex: 1; }
+.issue-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+}
+.issue-flash {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+  animation: issue-flash 1.4s ease-out;
+}
+@keyframes issue-flash {
+  0% { outline-color: var(--brass); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brass) 35%, transparent); }
+  100% { outline-color: var(--brass); box-shadow: none; }
+}
 .overlay {
   position: absolute;
   inset: 0;
@@ -628,6 +654,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
+  .issue-flash { animation: none; }
 }
 @media print {
   :root {
