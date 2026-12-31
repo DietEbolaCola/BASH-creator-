@@ -181,6 +181,9 @@ export function ListScreen() {
             Add sample heroes
           </button>
         ) : null}
+        <button type="button" className="text-btn" onClick={() => go("/contact")}>
+          Contact Us
+        </button>
       </main>
       {active ? (
         <Overlay

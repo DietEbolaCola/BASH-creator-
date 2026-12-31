@@ -93,6 +93,13 @@ export function SettingsScreen() {
             that.
           </p>
         </section>
+        <section className="settings-section stack" aria-labelledby="settings-contact">
+          <h2 id="settings-contact">Contact Us</h2>
+          <p className="small muted">Send a bug, suggestion, or rules question. The note opens in your email app.</p>
+          <button type="button" className="primary" onClick={() => go("/contact")}>
+            Contact JugalHR
+          </button>
+        </section>
       </main>
     </div>
   );

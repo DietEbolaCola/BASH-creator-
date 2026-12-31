@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11
+
+- Settings and the character list have Contact Us. The form takes an optional name, an optional category, and a comment. Send opens the player's email app with the note addressed to JugalHR. Nothing is posted to a server.
+- Send stays off until the comment has text. The draft stays on the device for this session if you leave the screen. A long comment is trimmed before it goes into the email.
+
 ## 0.1.10
 
 - Checks on the builder, Review, and the sheet are tappable. A warning closes the Checks panel and opens the builder step that can fix it, then highlights that control. The highlight stays as an outline when the phone asks for reduced motion.
