@@ -19,7 +19,7 @@ The rules live in `src/rules/bash-ue-core.json`. Summaries are short paraphrases
 - Export Party Bundle from the character list to share every selected character as one `.json` file.
 - Switch dark and light. Dark is the default.
 - Open Settings from the character list or the sheet. Appearance chooses Default, Nexara, or Classic, plus Light or Dark. House Rules stay on the same screen.
-- Contact Us is on Settings and the character list. It opens a short form, then the player's email app, addressed to JugalHR.
+- Contact Us is on Settings and the character list. It opens a short form, then the player's email app, addressed to Jugal HR.
 
 Nothing in the app copies bashcreator.net's code. Wiki portrait lookup runs only when you paste a wiki URL and the device is online.
 
@@ -42,7 +42,7 @@ The debug APK is signed with the Android debug keystore on the machine that buil
 
 On the phone:
 
-1. Copy `bash-creator-v0.1.11.apk` onto the device (USB, or a file you already have). The app does not download it.
+1. Copy `bash-creator-v0.1.12.apk` onto the device (USB, or a file you already have). The app does not download it.
 2. Open the APK from the file manager.
 3. If Android blocks it, allow installs from that file manager (Settings → Apps → the file manager → Install unknown apps).
 4. Confirm the install. The app asks for no network permission.
@@ -50,7 +50,7 @@ On the phone:
 From a computer with `adb`:
 
 ```sh
-adb install -r bash-creator-v0.1.11.apk
+adb install -r bash-creator-v0.1.12.apk
 ```
 
 ## Rebuild
@@ -62,7 +62,7 @@ npm ci
 bash scripts/build-apk.sh
 ```
 
-The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.11.apk` and `bash-creator-pwa-v0.1.11.zip` there. The zip is the `dist/` folder with `index.html` at the root.
+The script runs the unit tests, refuses the build if `src` contains `fetch`, `XMLHttpRequest`, or `WebSocket` outside the hosted password check (`src/auth/unlock.ts`) and the portrait wiki lookup (`src/portrait/fetch.ts`), builds the web app, syncs Capacitor, and runs `assembleDebug`. The Android app does not call the password check. Wiki portrait lookup needs a network; a local uploaded portrait still works offline. The APK lands at `android/app/build/outputs/apk/debug/app-debug.apk`. When `/opt/cursor/artifacts` exists, the script also copies `bash-creator-v0.1.12.apk` and `bash-creator-pwa-v0.1.12.zip` there. The zip is the `dist/` folder with `index.html` at the root.
 
 `ANDROID_HOME` must point at the SDK. If platform 37 was installed as `platforms/android-37.0`, the script links `platforms/android-37` to it. Gradle is limited to two workers and a 1536 MB heap.
 
