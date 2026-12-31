@@ -4,7 +4,7 @@ import { readContactDraft, writeContactDraft } from "./draft";
 import { buildContactMailto, canSendContact, contactBody, contactSubject, trimContactComment } from "./mailto";
 
 const meta = {
-  version: "0.1.11",
+  version: "0.1.12",
   scheme: "default",
   theme: "dark",
   userAgent: "TestBrowser/1.0",
@@ -18,11 +18,11 @@ describe("contact mailto builder", () => {
       meta,
     );
     expect(href.startsWith(`mailto:${CONTACT_RECIPIENT_ADDRESS}?`)).toBe(true);
-    expect(href).toContain(`subject=${encodeURIComponent("[JugalHR] Bug: BASH Creator feedback")}`);
+    expect(href).toContain(`subject=${encodeURIComponent("[Jugal HR] Bug: BASH Creator feedback")}`);
     expect(href).toContain(encodeURIComponent("Line 1\nNeed 50% more room?"));
     expect(href).toContain(encodeURIComponent("Name: Table & Co"));
     expect(href).not.toContain("Need 50% more room?");
-    expect(decodeURIComponent(href.split("&body=")[1] ?? "")).toContain("BASH Creator 0.1.11");
+    expect(decodeURIComponent(href.split("&body=")[1] ?? "")).toContain("BASH Creator 0.1.12");
     expect(decodeURIComponent(href.split("&body=")[1] ?? "")).toContain("Theme: default / dark");
     expect(decodeURIComponent(href.split("&body=")[1] ?? "")).toContain("Screen: 390x844");
   });
@@ -40,7 +40,7 @@ describe("contact mailto builder", () => {
   });
 
   it("uses Other when no category is chosen", () => {
-    expect(contactSubject("")).toBe("[JugalHR] Other: BASH Creator feedback");
+    expect(contactSubject("")).toBe("[Jugal HR] Other: BASH Creator feedback");
   });
 });
 

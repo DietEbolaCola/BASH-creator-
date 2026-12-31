@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+
+- Contact Us now names the recipient Jugal HR, with a space. The heading, helper text, Copy address button, Settings button, and email subject all use that spelling. The recipient address is unchanged.
+
 ## 0.1.11
 
 - Settings and the character list have Contact Us. The form takes an optional name, an optional category, and a comment. Send opens the player's email app with the note addressed to JugalHR. Nothing is posted to a server.

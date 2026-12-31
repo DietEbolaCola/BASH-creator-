@@ -1,4 +1,4 @@
-export const CONTACT_RECIPIENT_LABEL = "JugalHR";
+export const CONTACT_RECIPIENT_LABEL = "Jugal HR";
 export const CONTACT_RECIPIENT_ADDRESS = "jaeger-scrub+bashcreator@mail.grokbot.com";
 export const CONTACT_CATEGORIES = ["Bug", "Suggestion", "Rules question", "Other"] as const;
 export type ContactCategory = (typeof CONTACT_CATEGORIES)[number];

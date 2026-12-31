@@ -1,3 +1,4 @@
+import { CONTACT_RECIPIENT_LABEL } from "../contact/config";
 import { COREBOOK_PRESET, TABLE_DEFAULTS, houseSummary, type HouseRules } from "../engine/house";
 import { rules } from "../rules/load";
 import { useHouse } from "./houseContext";
@@ -97,7 +98,7 @@ export function SettingsScreen() {
           <h2 id="settings-contact">Contact Us</h2>
           <p className="small muted">Send a bug, suggestion, or rules question. The note opens in your email app.</p>
           <button type="button" className="primary" onClick={() => go("/contact")}>
-            Contact JugalHR
+            Contact {CONTACT_RECIPIENT_LABEL}
           </button>
         </section>
       </main>
