@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { STEPS, type StepId } from "../model/character";
+import { ContactScreen } from "./contact";
 import { ImportScreen } from "./importScreen";
 import { ListScreen } from "./listScreen";
 import { OnboardingScreen } from "./onboarding";
@@ -10,6 +11,7 @@ import { Wizard } from "./wizard";
 export type Route =
   | { name: "list" }
   | { name: "settings" }
+  | { name: "contact" }
   | { name: "import" }
   | { name: "onboarding" }
   | { name: "wizard"; id: string; step: StepId }
@@ -19,6 +21,7 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, "") || "/";
   if (path === "/" || path === "") return { name: "list" };
   if (path === "/settings") return { name: "settings" };
+  if (path === "/contact") return { name: "contact" };
   if (path === "/import") return { name: "import" };
   if (path === "/onboarding") return { name: "onboarding" };
   const wizard = path.match(/^\/c\/([^/]+)\/edit\/([^/]+)$/);
@@ -50,6 +53,7 @@ export function Router() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   if (route.name === "settings") return <SettingsScreen />;
+  if (route.name === "contact") return <ContactScreen />;
   if (route.name === "import") return <ImportScreen />;
   if (route.name === "onboarding") return <OnboardingScreen />;
   if (route.name === "wizard") return <Wizard id={route.id} step={route.step} />;

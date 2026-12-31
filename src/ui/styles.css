@@ -141,6 +141,16 @@ h1, h2, h3, p { margin: 0; }
 }
 .card h2, .card h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; }
 label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.field-label { font-weight: 700; }
+.contact-categories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.contact-choice {
+  min-height: 48px;
+  padding: 10px 12px;
+}
 input[type="text"], input[type="search"], input[type="number"], textarea, select {
   width: 100%;
   min-height: 48px;
